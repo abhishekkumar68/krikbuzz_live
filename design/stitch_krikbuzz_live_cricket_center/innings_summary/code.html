@@ -1,0 +1,219 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Innings Summary — Krikbuzz Live</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0D1528',
+        'on-surface': '#F5F7FF',
+        'surface-container': '#16213A',
+        'on-surface-container': '#F5F7FF',
+        'surface-container-high': '#283044',
+        'on-surface-container-high': '#F5F7FF',
+        'on-surface-muted': '#A9B4CF',
+        'outline': '#283044',
+        'outline-variant': '#3F465C',
+        'primary': '#3B6CFF',
+        'on-primary': '#000000',
+        'primary-container': '#00277F',
+        'on-primary-container': '#DCE1FF',
+        'live-red': '#FF4D3D',
+        'on-live-red': '#000000',
+        'live-red-container': '#690002',
+        'on-live-red-container': '#FFDAD5',
+        'boundary-yellow': '#FFC800',
+        'on-boundary-yellow': '#0D1528',
+        'boundary-yellow-container': '#3E2E00',
+        'on-boundary-yellow-container': '#FFDF92',
+        'success-green': '#22B455',
+        'on-success-green': '#002109',
+        'success-green-container': '#003914',
+        'on-success-green-container': '#C5FFC8',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'page': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'touch': '44px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-score': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-score-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '100ms',
+        'feed-enter': '180ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'feed-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'feed-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline">
+      <div class="px-page py-sm flex items-center justify-between gap-sm">
+        <div class="flex items-center gap-sm min-w-0">
+          <!-- COMPONENT: button-icon -->
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back to live match" class="w-touch h-touch shrink-0 rounded-sm bg-surface-container text-on-surface-container inline-flex items-center justify-center border border-outline transition-colors duration-tap-feedback ease-tap-feedback hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">arrow_back</span>
+          </button>
+          <div class="flex flex-col min-w-0">
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Innings Summary</h1>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">MUM vs DEL • 1st Innings</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page pt-md pb-xl flex flex-col gap-md">
+
+      <!-- Final Innings Score -->
+      <section aria-label="Final innings score" class="rounded-md bg-surface-container text-on-surface-container border border-outline p-page flex flex-col gap-sm">
+        <div class="flex items-center justify-between gap-sm">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Delhi Dynamos</span>
+          <span data-design-text-token="label-sm" class="px-sm py-xs rounded-xs bg-primary-container text-on-primary-container font-label text-label-sm">Innings complete</span>
+        </div>
+
+        <div class="flex items-center justify-between gap-sm">
+          <div class="flex items-baseline gap-sm">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">DEL</span>
+            <span data-design-text-token="display-score-mobile" class="font-display text-display-score-mobile text-on-surface tabular-nums">185/6</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-muted tabular-nums">(20.0)</span>
+          </div>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-boundary-yellow tabular-nums">RR 9.25</span>
+        </div>
+
+        <div class="pt-xs border-t border-outline">
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">Mumbai Meteors need <strong class="text-on-surface">186 runs</strong> to win at <strong class="text-on-surface">9.30 RPO</strong></p>
+        </div>
+      </section>
+
+      <!-- AI Summary Paragraph -->
+      <section aria-label="AI innings summary" class="rounded-md bg-surface-container text-on-surface-container border border-outline p-page flex flex-col gap-sm">
+        <div class="flex items-center justify-between gap-sm">
+          <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Match recap</h2>
+          <!-- COMPONENT: badge-ai -->
+          <span data-component-id="badge-ai" data-component-type="badge" data-component-variant="status" role="status" class="px-sm py-xs rounded-xs bg-surface-container-high text-on-surface-muted border border-outline-variant font-label text-label-sm inline-flex items-center">
+            <span data-design-text-token="label-sm">AI</span>
+          </span>
+        </div>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">
+          Delhi Dynamos recovered from 42/2 in the powerplay through V. Chauhan&#39;s counter-attacking 74 off 45 balls. Despite M. Deshpande&#39;s three-wicket spell through the middle overs, Delhi plundered 52 runs in the final four overs to post a competitive 185/6.
+        </p>
+      </section>
+
+      <!-- Exactly 3 Highlight Cards -->
+      <section aria-label="Innings highlights" class="flex flex-col gap-sm">
+        <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Key highlights</h2>
+
+        <div class="flex flex-col gap-sm">
+          <!-- Highlight 1: Top Batter -->
+          <article class="rounded-md bg-surface-container text-on-surface-container border border-outline p-md flex items-center justify-between gap-md">
+            <div class="flex items-center gap-md min-w-0">
+              <span class="w-10 h-10 rounded-sm bg-boundary-yellow-container text-on-boundary-yellow-container inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-headline-md">sports_cricket</span>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-boundary-yellow">Top batter</span>
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">V. Chauhan — 74 (45)</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">8 fours • 3 sixes • SR 164.4</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Highlight 2: Best Bowler -->
+          <article class="rounded-md bg-surface-container text-on-surface-container border border-outline p-md flex items-center justify-between gap-md">
+            <div class="flex items-center gap-md min-w-0">
+              <span class="w-10 h-10 rounded-sm bg-live-red-container text-on-live-red-container inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-headline-md">sports_baseball</span>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-live-red-container">Best bowler</span>
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">M. Deshpande — 3/29</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">4.0 overs • 12 dots • Econ 7.25</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Highlight 3: Turning Point -->
+          <article class="rounded-md bg-surface-container text-on-surface-container border border-outline p-md flex items-center justify-between gap-md">
+            <div class="flex items-center gap-md min-w-0">
+              <span class="w-10 h-10 rounded-sm bg-primary-container text-on-primary-container inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-headline-md">bolt</span>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-primary-container">Turning point</span>
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Death overs surge: 52/1</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">Overs 17–20 lifted DEL past 180</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+
+</body></html>

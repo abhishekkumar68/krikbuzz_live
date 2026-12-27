@@ -1,0 +1,351 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fan Chat — Krikbuzz Live</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0D1528',
+        'on-surface': '#F5F7FF',
+        'surface-container': '#16213A',
+        'on-surface-container': '#F5F7FF',
+        'surface-container-high': '#283044',
+        'on-surface-container-high': '#F5F7FF',
+        'on-surface-muted': '#A9B4CF',
+        'outline': '#283044',
+        'outline-variant': '#3F465C',
+        'primary': '#3B6CFF',
+        'on-primary': '#000000',
+        'primary-container': '#00277F',
+        'on-primary-container': '#DCE1FF',
+        'live-red': '#FF4D3D',
+        'on-live-red': '#000000',
+        'live-red-container': '#690002',
+        'on-live-red-container': '#FFDAD5',
+        'boundary-yellow': '#FFC800',
+        'on-boundary-yellow': '#0D1528',
+        'boundary-yellow-container': '#3E2E00',
+        'on-boundary-yellow-container': '#FFDF92',
+        'success-green': '#22B455',
+        'on-success-green': '#002109',
+        'success-green-container': '#003914',
+        'on-success-green-container': '#C5FFC8',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'page': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'touch': '44px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-score': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-score-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '100ms',
+        'feed-enter': '180ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'feed-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'feed-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Sticky Top Bar + Compact Score -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline">
+      <div class="px-page py-sm flex items-center justify-between gap-sm">
+        <div class="flex items-center gap-sm min-w-0">
+          <!-- COMPONENT: button-icon -->
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back to matches" class="w-touch h-touch shrink-0 rounded-sm bg-surface-container text-on-surface-container inline-flex items-center justify-center border border-outline transition-colors duration-tap-feedback ease-tap-feedback hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">arrow_back</span>
+          </button>
+
+          <div class="flex items-center gap-sm min-w-0">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface whitespace-nowrap">MUM vs DEL</span>
+            <!-- COMPONENT: badge-live -->
+            <span data-component-id="badge-live" data-component-type="badge" data-component-variant="error" role="status" class="px-sm py-xs rounded-xs bg-live-red text-on-live-red font-title text-label-sm inline-flex items-center uppercase shrink-0">
+              <span data-design-text-token="label-sm">LIVE</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-sm shrink-0">
+          <!-- COMPONENT: badge-connected -->
+          <span data-component-id="badge-connected" data-component-type="badge" data-component-variant="success" role="status" class="px-sm py-xs rounded-full bg-success-green-container text-on-success-green-container font-label text-label-sm inline-flex items-center gap-xs">
+            <span class="w-2 h-2 rounded-full bg-success-green shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm">Connected</span>
+          </span>
+
+          <!-- COMPONENT: button-icon -->
+          <button id="wicket-alert-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle wicket alerts" aria-pressed="true" class="w-touch h-touch shrink-0 rounded-sm bg-surface-container text-boundary-yellow inline-flex items-center justify-center border border-outline transition-colors duration-tap-feedback ease-tap-feedback hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span id="wicket-alert-icon" class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">notifications_active</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Score Strip -->
+      <div class="px-page pb-sm">
+        <div class="rounded-md bg-surface-container border border-outline px-md py-sm flex items-center justify-between gap-sm">
+          <div class="flex items-baseline gap-sm">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">MUM</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">148/4</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted tabular-nums">(14.3)</span>
+          </div>
+          <p data-design-text-token="label-md" class="font-label text-label-md text-boundary-yellow tabular-nums">Need 38 off 33</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Chat Stream -->
+    <main class="flex-1 px-page pt-md pb-44 flex flex-col gap-md">
+
+      <!-- Chat Header & State Switcher -->
+      <div class="flex items-center justify-between gap-sm">
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Fan chat</h1>
+        <div role="tablist" aria-label="Chat composer state" class="inline-flex rounded-sm bg-surface-container border border-outline p-xs gap-xs">
+          <button type="button" role="tab" data-chat-state="active" aria-selected="true" class="min-h-touch px-sm rounded-xs bg-primary-container text-on-primary-container font-label text-label-sm">Active</button>
+          <button type="button" role="tab" data-chat-state="ratelimit" aria-selected="false" class="min-h-touch px-sm rounded-xs text-on-surface-muted font-label text-label-sm">Rate limit</button>
+          <button type="button" role="tab" data-chat-state="loggedout" aria-selected="false" class="min-h-touch px-sm rounded-xs text-on-surface-muted font-label text-label-sm">Log in</button>
+        </div>
+      </div>
+
+      <!-- Message List -->
+      <div class="flex flex-col gap-md">
+
+        <!-- Other fan message -->
+        <div class="flex items-start gap-sm">
+          <span class="w-8 h-8 rounded-full bg-surface-container-high border border-outline-variant text-on-surface font-title text-title-sm inline-flex items-center justify-center shrink-0" aria-hidden="true">A</span>
+          <div class="flex flex-col gap-xs max-w-xs">
+            <div class="flex items-center gap-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Aarav S.</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">8:41 PM</span>
+            </div>
+            <div class="rounded-md bg-surface-container border border-outline px-md py-sm">
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">Kulkarni is timing everything cleanly tonight! Two more boundaries and Delhi are under pressure.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Other fan message -->
+        <div class="flex items-start gap-sm">
+          <span class="w-8 h-8 rounded-full bg-surface-container-high border border-outline-variant text-on-surface font-title text-title-sm inline-flex items-center justify-center shrink-0" aria-hidden="true">P</span>
+          <div class="flex flex-col gap-xs max-w-xs">
+            <div class="flex items-center gap-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Priya M.</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">8:42 PM</span>
+            </div>
+            <div class="rounded-md bg-surface-container border border-outline px-md py-sm">
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">Shekhawat still has one over left though, watch out for that slower bouncer.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- My message aligned right -->
+        <div class="flex items-end flex-col gap-xs">
+          <div class="flex items-center gap-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">8:42 PM</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">You</span>
+          </div>
+          <div class="rounded-md bg-primary-container text-on-primary-container border border-primary px-md py-sm max-w-xs">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-primary-container text-pretty">38 off 33 is very gettable if Deshmukh rotates strike.</p>
+          </div>
+        </div>
+
+        <!-- Blocked Message Notice -->
+        <div role="status" class="rounded-md bg-live-red-container text-on-live-red-container border border-live-red px-md py-sm flex items-center gap-sm">
+          <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">block</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm">This message breaks chat rules</p>
+        </div>
+
+        <!-- Rate Limit Notice -->
+        <div id="rate-limit-notice" role="status" class="rounded-md bg-boundary-yellow-container text-on-boundary-yellow-container border border-boundary-yellow px-md py-sm flex items-center gap-sm">
+          <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">speed</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">Slow down: 5 messages per 10 seconds. Try again in 6s</p>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Docked Chat Composer (above Bottom Nav) -->
+    <div class="fixed bottom-16 inset-x-0 z-20 bg-surface border-t border-outline">
+      <div class="max-w-md mx-auto px-page py-sm">
+        <!-- Active / Rate-limit Composer -->
+        <form id="chat-composer" class="flex items-center gap-sm">
+          <div class="flex-1 flex flex-col gap-xs">
+            <label for="chat-input" class="sr-only">Message</label>
+            <input id="chat-input" type="text" maxlength="160" placeholder="Cheer for MUM or DEL..." class="w-full min-h-touch rounded-sm bg-surface-container border border-outline-variant px-md text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary">
+          </div>
+          <span id="char-count" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums shrink-0">0/160</span>
+          <!-- COMPONENT: button-icon -->
+          <button id="send-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="submit" aria-label="Send message" class="w-touch h-touch shrink-0 rounded-sm bg-primary text-on-primary inline-flex items-center justify-center transition-colors duration-tap-feedback ease-tap-feedback hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">send</span>
+          </button>
+        </form>
+
+        <!-- Log in to chat State -->
+        <div id="login-composer" hidden class="flex items-center justify-between gap-md rounded-sm bg-surface-container border border-outline px-md py-xs">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Join the live stadium thread</span>
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="min-h-touch px-page py-xs rounded-sm bg-primary text-on-primary font-label text-label-md inline-flex items-center justify-center shrink-0">
+            <span data-design-text-token="label-md">Log in to chat</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 inset-x-0 z-30 bg-surface-container border-t border-outline">
+      <div class="max-w-md mx-auto grid grid-cols-5 items-center px-sm py-xs">
+        <a href="#live" class="min-h-touch flex flex-col items-center justify-center gap-xs rounded-sm text-on-surface-muted hover:text-on-surface transition-colors duration-tap-feedback ease-tap-feedback">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">sports_cricket</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Live</span>
+        </a>
+
+        <a href="#predict" class="min-h-touch flex flex-col items-center justify-center gap-xs rounded-sm text-on-surface-muted hover:text-on-surface transition-colors duration-tap-feedback ease-tap-feedback">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">bolt</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Predict</span>
+        </a>
+
+        <a href="#chat" aria-current="page" class="min-h-touch flex flex-col items-center justify-center gap-xs rounded-sm bg-primary-container text-on-primary-container">
+          <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">forum</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Chat</span>
+        </a>
+
+        <a href="#ask" class="min-h-touch flex flex-col items-center justify-center gap-xs rounded-sm text-on-surface-muted hover:text-on-surface transition-colors duration-tap-feedback ease-tap-feedback">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">auto_awesome</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Ask</span>
+        </a>
+
+        <a href="#leaders" class="min-h-touch flex flex-col items-center justify-center gap-xs rounded-sm text-on-surface-muted hover:text-on-surface transition-colors duration-tap-feedback ease-tap-feedback">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">leaderboard</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Leaders</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      const stateTabs = document.querySelectorAll('[data-chat-state]');
+      const composer = document.getElementById('chat-composer');
+      const loginComposer = document.getElementById('login-composer');
+      const rateNotice = document.getElementById('rate-limit-notice');
+      const chatInput = document.getElementById('chat-input');
+      const charCount = document.getElementById('char-count');
+      const sendBtn = document.getElementById('send-btn');
+
+      function setChatState(state) {
+        stateTabs.forEach((tab) => {
+          const active = tab.dataset.chatState === state;
+          tab.setAttribute('aria-selected', String(active));
+          tab.className = active
+            ? 'min-h-touch px-sm rounded-xs bg-primary-container text-on-primary-container font-label text-label-sm'
+            : 'min-h-touch px-sm rounded-xs text-on-surface-muted font-label text-label-sm';
+        });
+
+        if (state === 'loggedout') {
+          composer.hidden = true;
+          loginComposer.hidden = false;
+          rateNotice.hidden = true;
+        } else {
+          composer.hidden = false;
+          loginComposer.hidden = true;
+          const isLimited = state === 'ratelimit';
+          rateNotice.hidden = false;
+          chatInput.disabled = isLimited;
+          sendBtn.disabled = isLimited;
+          sendBtn.classList.toggle('opacity-60', isLimited);
+        }
+      }
+
+      stateTabs.forEach((tab) => {
+        tab.addEventListener('click', () => setChatState(tab.dataset.chatState));
+      });
+
+      chatInput.addEventListener('input', () => {
+        charCount.textContent = chatInput.value.length + '/160';
+      });
+
+      composer.addEventListener('submit', (e) => {
+        e.preventDefault();
+        chatInput.value = '';
+        charCount.textContent = '0/160';
+      });
+
+      const alertBtn = document.getElementById('wicket-alert-btn');
+      const alertIcon = document.getElementById('wicket-alert-icon');
+      if (alertBtn && alertIcon) {
+        alertBtn.addEventListener('click', function () {
+          const isActive = alertBtn.getAttribute('aria-pressed') === 'true';
+          const next = !isActive;
+          alertBtn.setAttribute('aria-pressed', String(next));
+          alertIcon.textContent = next ? 'notifications_active' : 'notifications_off';
+          alertIcon.style.fontVariationSettings = next ? "'FILL' 1" : "'FILL' 0";
+          alertBtn.classList.toggle('text-boundary-yellow', next);
+          alertBtn.classList.toggle('text-on-surface-muted', !next);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

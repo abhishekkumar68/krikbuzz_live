@@ -1,0 +1,224 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>States Sheet — Krikbuzz Live</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0D1528',
+        'on-surface': '#F5F7FF',
+        'surface-container': '#16213A',
+        'on-surface-container': '#F5F7FF',
+        'surface-container-high': '#283044',
+        'on-surface-container-high': '#F5F7FF',
+        'on-surface-muted': '#A9B4CF',
+        'outline': '#283044',
+        'outline-variant': '#3F465C',
+        'primary': '#3B6CFF',
+        'on-primary': '#000000',
+        'primary-container': '#00277F',
+        'on-primary-container': '#DCE1FF',
+        'live-red': '#FF4D3D',
+        'on-live-red': '#000000',
+        'live-red-container': '#690002',
+        'on-live-red-container': '#FFDAD5',
+        'boundary-yellow': '#FFC800',
+        'on-boundary-yellow': '#0D1528',
+        'boundary-yellow-container': '#3E2E00',
+        'on-boundary-yellow-container': '#FFDF92',
+        'success-green': '#22B455',
+        'on-success-green': '#002109',
+        'success-green-container': '#003914',
+        'on-success-green-container': '#C5FFC8',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'page': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'touch': '44px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-score': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-score-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '100ms',
+        'feed-enter': '180ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'feed-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'feed-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased p-xl">
+  <div class="max-w-4xl mx-auto flex flex-col gap-xl">
+
+    <!-- Section 1: Connection & Sync Banners -->
+    <section aria-label="Connection and sync banners" class="flex flex-col gap-md">
+      <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Connection &amp; Sync Banners</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+        <!-- Reconnecting Banner -->
+        <div role="status" class="rounded-md bg-boundary-yellow-container text-on-boundary-yellow-container border border-boundary-yellow px-page py-md flex items-center gap-sm">
+          <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">wifi_off</span>
+          <p data-design-text-token="label-lg" class="font-label text-label-lg">Connection lost, reconnecting...</p>
+        </div>
+
+        <!-- Caught Up Banner -->
+        <div role="status" class="rounded-md bg-success-green-container text-on-success-green-container border border-success-green px-page py-md flex items-center gap-sm">
+          <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">check_circle</span>
+          <p data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">Caught up: 7 missed balls added</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Skeleton Loading -->
+    <section aria-label="Skeleton loading states" class="flex flex-col gap-md">
+      <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Skeleton Loading</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+        <!-- Scoreboard Skeleton -->
+        <div aria-label="Scoreboard loading skeleton" class="rounded-md bg-surface-container border border-outline p-page flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-md">
+            <div class="flex items-center gap-sm">
+              <div class="h-6 w-12 rounded-xs bg-surface-container-high"></div>
+              <div class="h-8 w-24 rounded-xs bg-surface-container-high"></div>
+            </div>
+            <div class="h-5 w-16 rounded-xs bg-surface-container-high"></div>
+          </div>
+          <div class="pt-sm border-t border-outline flex items-center justify-between gap-md">
+            <div class="h-4 w-44 rounded-xs bg-surface-container-high"></div>
+            <div class="h-4 w-16 rounded-xs bg-surface-container-high"></div>
+          </div>
+        </div>
+
+        <!-- Feed Skeleton -->
+        <div aria-label="Ball-by-ball feed loading skeleton" class="flex flex-col gap-sm">
+          <div class="rounded-md bg-surface-container border border-outline p-md flex items-start gap-md">
+            <div class="w-8 h-8 rounded-full bg-surface-container-high shrink-0"></div>
+            <div class="flex-1 flex flex-col gap-sm">
+              <div class="h-4 w-full rounded-xs bg-surface-container-high"></div>
+              <div class="h-4 w-2/3 rounded-xs bg-surface-container-high"></div>
+            </div>
+          </div>
+          <div class="rounded-md bg-surface-container border border-outline p-md flex items-start gap-md">
+            <div class="w-8 h-8 rounded-full bg-surface-container-high shrink-0"></div>
+            <div class="flex-1 flex flex-col gap-sm">
+              <div class="h-4 w-5/6 rounded-xs bg-surface-container-high"></div>
+              <div class="h-4 w-1/2 rounded-xs bg-surface-container-high"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Empty States -->
+    <section aria-label="Empty states" class="flex flex-col gap-md">
+      <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Empty States</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-md items-stretch">
+        <!-- No balls yet -->
+        <article class="h-full rounded-md bg-surface-container border border-outline p-page flex flex-col items-center text-center justify-center gap-sm">
+          <span class="w-10 h-10 rounded-full bg-surface-container-high text-on-surface-muted inline-flex items-center justify-center" aria-hidden="true">
+            <span class="material-symbols-outlined text-headline-md">sports_cricket</span>
+          </span>
+          <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">No balls yet</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted text-pretty">Play begins right after the toss. Live commentary will appear here.</p>
+        </article>
+
+        <!-- No messages -->
+        <article class="h-full rounded-md bg-surface-container border border-outline p-page flex flex-col items-center text-center justify-center gap-sm">
+          <span class="w-10 h-10 rounded-full bg-surface-container-high text-on-surface-muted inline-flex items-center justify-center" aria-hidden="true">
+            <span class="material-symbols-outlined text-headline-md">forum</span>
+          </span>
+          <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">No messages</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted text-pretty">Start the thread and cheer for Mumbai Meteors or Delhi Dynamos.</p>
+        </article>
+
+        <!-- No predictions -->
+        <article class="h-full rounded-md bg-surface-container border border-outline p-page flex flex-col items-center text-center justify-center gap-sm">
+          <span class="w-10 h-10 rounded-full bg-surface-container-high text-on-surface-muted inline-flex items-center justify-center" aria-hidden="true">
+            <span class="material-symbols-outlined text-headline-md">bolt</span>
+          </span>
+          <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">No predictions</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted text-pretty">Pick a runs bucket before the next over starts to earn points.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 4: Error State with Retry -->
+    <section aria-label="Error state" class="flex flex-col gap-md">
+      <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Error State</h2>
+      <div class="rounded-md bg-surface-container border border-live-red p-xl flex flex-col items-center text-center gap-md max-w-md">
+        <span class="w-12 h-12 rounded-full bg-live-red-container text-on-live-red-container inline-flex items-center justify-center" aria-hidden="true">
+          <span class="material-symbols-outlined text-headline-lg">error</span>
+        </span>
+        <div class="flex flex-col gap-xs">
+          <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Couldn&#39;t load live match</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted text-pretty">Network request timed out on a slow connection. Check signal and try again.</p>
+        </div>
+        <!-- COMPONENT: button-primary -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="min-h-touch px-xl py-sm rounded-sm bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-sm transition-colors duration-tap-feedback ease-tap-feedback hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">refresh</span>
+          <span data-design-text-token="label-lg">Retry</span>
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+
+</body></html>

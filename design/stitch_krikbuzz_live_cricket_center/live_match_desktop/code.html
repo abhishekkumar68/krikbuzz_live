@@ -1,0 +1,511 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Match (Desktop) — Krikbuzz Live</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0D1528',
+        'on-surface': '#F5F7FF',
+        'surface-container': '#16213A',
+        'on-surface-container': '#F5F7FF',
+        'surface-container-high': '#283044',
+        'on-surface-container-high': '#F5F7FF',
+        'on-surface-muted': '#A9B4CF',
+        'outline': '#283044',
+        'outline-variant': '#3F465C',
+        'primary': '#3B6CFF',
+        'on-primary': '#000000',
+        'primary-container': '#00277F',
+        'on-primary-container': '#DCE1FF',
+        'live-red': '#FF4D3D',
+        'on-live-red': '#000000',
+        'live-red-container': '#690002',
+        'on-live-red-container': '#FFDAD5',
+        'boundary-yellow': '#FFC800',
+        'on-boundary-yellow': '#0D1528',
+        'boundary-yellow-container': '#3E2E00',
+        'on-boundary-yellow-container': '#FFDF92',
+        'success-green': '#22B455',
+        'on-success-green': '#002109',
+        'success-green-container': '#003914',
+        'on-success-green-container': '#C5FFC8',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'page': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'touch': '44px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-score': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-score-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '100ms',
+        'feed-enter': '180ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'feed-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'feed-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] w-full bg-surface flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline">
+      <div class="max-w-7xl mx-auto px-xl py-md flex items-center justify-between gap-md">
+        <div class="flex items-center gap-md">
+          <!-- COMPONENT: button-icon -->
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back to matches" class="w-touch h-touch shrink-0 rounded-sm bg-surface-container text-on-surface-container inline-flex items-center justify-center border border-outline transition-colors duration-tap-feedback ease-tap-feedback hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">arrow_back</span>
+          </button>
+
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true" class="shrink-0">
+            <rect width="32" height="32" rx="8" fill="#16213A" stroke="#283044" stroke-width="1"></rect>
+            <rect x="9" y="9" width="2.5" height="14" rx="1.25" fill="#F5F7FF"></rect>
+            <rect x="14.75" y="9" width="2.5" height="14" rx="1.25" fill="#F5F7FF"></rect>
+            <rect x="20.5" y="9" width="2.5" height="14" rx="1.25" fill="#F5F7FF"></rect>
+            <rect x="8.5" y="7" width="6.5" height="2" rx="1" fill="#FFC800"></rect>
+            <rect x="17" y="7" width="6.5" height="2" rx="1" fill="#FFC800"></rect>
+            <circle cx="24" cy="23" r="3.5" fill="#3B6CFF"></circle>
+          </svg>
+
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">MUM vs DEL</h1>
+
+          <!-- COMPONENT: badge-live -->
+          <span data-component-id="badge-live" data-component-type="badge" data-component-variant="error" role="status" class="px-sm py-xs rounded-xs bg-live-red text-on-live-red font-title text-label-sm inline-flex items-center uppercase shrink-0">
+            <span data-design-text-token="label-sm">LIVE</span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-md">
+          <!-- COMPONENT: badge-connected -->
+          <span data-component-id="badge-connected" data-component-type="badge" data-component-variant="success" role="status" class="px-sm py-xs rounded-full bg-success-green-container text-on-success-green-container font-label text-label-sm inline-flex items-center gap-xs">
+            <span class="w-2 h-2 rounded-full bg-success-green shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm">Connected</span>
+          </span>
+
+          <!-- COMPONENT: button-icon -->
+          <button id="wicket-alert-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle wicket alerts" aria-pressed="true" class="w-touch h-touch shrink-0 rounded-sm bg-surface-container text-boundary-yellow inline-flex items-center justify-center border border-outline transition-colors duration-tap-feedback ease-tap-feedback hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span id="wicket-alert-icon" class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">notifications_active</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 3-Column Desktop Match Centre -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-xl py-lg grid grid-cols-12 gap-lg items-start">
+
+      <!-- LEFT COLUMN: Scoreboard, Batters/Bowler, This Over -->
+      <section aria-label="Scoreboard and players" class="col-span-4 flex flex-col gap-md">
+
+        <!-- Scoreboard Card -->
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-surface-container text-on-surface-container border border-outline p-page flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Mumbai Meteors • 2nd Innings</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted tabular-nums">CRR 10.21</span>
+          </div>
+
+          <div class="flex items-baseline gap-md">
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">MUM</span>
+            <span data-design-text-token="display-score" class="font-display text-display-score text-on-surface tabular-nums">148/4</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface-muted tabular-nums">(14.3)</span>
+          </div>
+
+          <div class="pt-sm border-t border-outline flex items-center justify-between gap-sm">
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">
+              Target <strong class="text-on-surface">186</strong> • Need <strong class="text-boundary-yellow">38</strong> off <strong class="text-on-surface">33</strong>
+            </p>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-boundary-yellow tabular-nums">RRR 6.91</span>
+          </div>
+        </article>
+
+        <!-- Batters & Bowler Card -->
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-surface-container text-on-surface-container border border-outline p-page flex flex-col gap-md">
+          <div class="grid grid-cols-12 items-center gap-xs pb-xs border-b border-outline">
+            <span data-design-text-token="label-sm" class="col-span-5 font-label text-label-sm text-on-surface-muted uppercase">Batter</span>
+            <span data-design-text-token="label-sm" class="col-span-2 text-right font-label text-label-sm text-on-surface-muted">R(B)</span>
+            <span data-design-text-token="label-sm" class="col-span-1 text-right font-label text-label-sm text-on-surface-muted">4s</span>
+            <span data-design-text-token="label-sm" class="col-span-1 text-right font-label text-label-sm text-on-surface-muted">6s</span>
+            <span data-design-text-token="label-sm" class="col-span-3 text-right font-label text-label-sm text-on-surface-muted">SR</span>
+          </div>
+
+          <div class="flex flex-col gap-sm">
+            <div class="grid grid-cols-12 items-center gap-xs">
+              <div class="col-span-5 flex items-center gap-xs min-w-0">
+                <span class="w-2 h-2 rounded-full bg-boundary-yellow shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">R. Kulkarni*</span>
+              </div>
+              <span data-design-text-token="label-lg" class="col-span-2 text-right font-label text-label-lg text-on-surface tabular-nums">68(41)</span>
+              <span data-design-text-token="body-sm" class="col-span-1 text-right font-body text-body-sm text-on-surface-muted tabular-nums">7</span>
+              <span data-design-text-token="body-sm" class="col-span-1 text-right font-body text-body-sm text-on-surface-muted tabular-nums">3</span>
+              <span data-design-text-token="body-sm" class="col-span-3 text-right font-body text-body-sm text-on-surface tabular-nums">165.9</span>
+            </div>
+
+            <div class="grid grid-cols-12 items-center gap-xs">
+              <div class="col-span-5 flex items-center gap-xs min-w-0 pl-md">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">A. Deshmukh</span>
+              </div>
+              <span data-design-text-token="body-md" class="col-span-2 text-right font-body text-body-md text-on-surface tabular-nums">29(21)</span>
+              <span data-design-text-token="body-sm" class="col-span-1 text-right font-body text-body-sm text-on-surface-muted tabular-nums">3</span>
+              <span data-design-text-token="body-sm" class="col-span-1 text-right font-body text-body-sm text-on-surface-muted tabular-nums">1</span>
+              <span data-design-text-token="body-sm" class="col-span-3 text-right font-body text-body-sm text-on-surface-muted tabular-nums">138.1</span>
+            </div>
+          </div>
+
+          <div class="pt-sm border-t border-outline flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-xs">
+              <span class="material-symbols-outlined text-title-sm text-on-surface-muted" aria-hidden="true">sports_baseball</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">V. Shekhawat</span>
+            </div>
+            <div class="flex items-center gap-md tabular-nums">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Ov <strong class="text-on-surface">3.3</strong></span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">R <strong class="text-on-surface">34</strong></span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">W <strong class="text-live-red">2</strong></span>
+            </div>
+          </div>
+        </article>
+
+        <!-- This Over Card -->
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-surface-container text-on-surface-container border border-outline p-page flex items-center justify-between gap-sm">
+          <div class="flex flex-col gap-xs shrink-0">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">This over</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">12 runs</span>
+          </div>
+
+          <div class="flex items-center gap-sm">
+            <!-- COMPONENT: chip-action -->
+            <span data-component-id="chip-action" data-component-type="chip" data-component-variant="action" class="min-w-8 h-8 px-sm rounded-full bg-surface-container-high text-on-surface-container-high border border-outline-variant font-title text-title-sm inline-flex items-center justify-center tabular-nums"><span data-design-text-token="title-sm">1</span></span>
+            <!-- COMPONENT: chip-boundary -->
+            <span data-component-id="chip-boundary" data-component-type="chip" data-component-variant="action" class="min-w-8 h-8 px-sm rounded-full bg-boundary-yellow text-on-boundary-yellow font-title text-title-sm inline-flex items-center justify-center tabular-nums"><span data-design-text-token="title-sm">4</span></span>
+            <!-- COMPONENT: chip-extra -->
+            <span data-component-id="chip-extra" data-component-type="chip" data-component-variant="action" class="min-w-8 h-8 px-sm rounded-full bg-primary-container text-on-primary-container border border-primary font-label text-label-md inline-flex items-center justify-center"><span data-design-text-token="label-md">Wd</span></span>
+            <!-- COMPONENT: chip-boundary -->
+            <span data-component-id="chip-boundary" data-component-type="chip" data-component-variant="action" class="min-w-8 h-8 px-sm rounded-full bg-boundary-yellow text-on-boundary-yellow font-title text-title-sm inline-flex items-center justify-center tabular-nums"><span data-design-text-token="title-sm">6</span></span>
+          </div>
+        </article>
+      </section>
+
+      <!-- CENTRE COLUMN: Ball-by-ball Feed -->
+      <section aria-label="Ball by ball commentary" class="col-span-4 flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Ball-by-ball</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Newest first</span>
+        </div>
+
+        <ul class="flex flex-col gap-sm">
+          <li class="rounded-md bg-surface-container border border-outline p-md flex items-start gap-md">
+            <div class="flex flex-col items-center gap-xs shrink-0 w-10">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted tabular-nums">14.3</span>
+              <!-- COMPONENT: chip-boundary -->
+              <span data-component-id="chip-boundary" data-component-type="chip" data-component-variant="action" class="min-w-8 h-8 px-sm rounded-full bg-boundary-yellow text-on-boundary-yellow font-title text-title-sm inline-flex items-center justify-center tabular-nums">
+                <span data-design-text-token="title-sm">6</span>
+              </span>
+            </div>
+            <p data-design-text-token="body-md" class="flex-1 font-body text-body-md text-on-surface text-pretty">Shekhawat to Kulkarni, SIX! Picked up off the pads and launched deep over square leg.</p>
+            <!-- COMPONENT: badge-ai -->
+            <span data-component-id="badge-ai" data-component-type="badge" data-component-variant="status" role="status" class="px-sm py-xs rounded-xs bg-surface-container-high text-on-surface-muted border border-outline-variant font-label text-label-sm inline-flex items-center shrink-0">
+              <span data-design-text-token="label-sm">AI</span>
+            </span>
+          </li>
+
+          <li class="rounded-md bg-surface-container border border-outline p-md flex items-start gap-md">
+            <div class="flex flex-col items-center gap-xs shrink-0 w-10">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted tabular-nums">14.3</span>
+              <!-- COMPONENT: chip-extra -->
+              <span data-component-id="chip-extra" data-component-type="chip" data-component-variant="action" class="min-w-8 h-8 px-sm rounded-full bg-primary-container text-on-primary-container border border-primary font-label text-label-md inline-flex items-center justify-center">
+                <span data-design-text-token="label-md">Wd</span>
+              </span>
+            </div>
+            <p data-design-text-token="body-md" class="flex-1 font-body text-body-md text-on-surface text-pretty">Wide down the leg side as Kulkarni shuffles across the crease.</p>
+            <!-- COMPONENT: badge-ai -->
+            <span data-component-id="badge-ai" data-component-type="badge" data-component-variant="status" role="status" class="px-sm py-xs rounded-xs bg-surface-container-high text-on-surface-muted border border-outline-variant font-label text-label-sm inline-flex items-center shrink-0">
+              <span data-design-text-token="label-sm">AI</span>
+            </span>
+          </li>
+
+          <li class="rounded-md bg-surface-container border border-outline p-md flex items-start gap-md">
+            <div class="flex flex-col items-center gap-xs shrink-0 w-10">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted tabular-nums">14.2</span>
+              <!-- COMPONENT: chip-boundary -->
+              <span data-component-id="chip-boundary" data-component-type="chip" data-component-variant="action" class="min-w-8 h-8 px-sm rounded-full bg-boundary-yellow text-on-boundary-yellow font-title text-title-sm inline-flex items-center justify-center tabular-nums">
+                <span data-design-text-token="title-sm">4</span>
+              </span>
+            </div>
+            <p data-design-text-token="body-md" class="flex-1 font-body text-body-md text-on-surface text-pretty">Cracking square cut through backward point, races away to the fence.</p>
+            <!-- COMPONENT: badge-ai -->
+            <span data-component-id="badge-ai" data-component-type="badge" data-component-variant="status" role="status" class="px-sm py-xs rounded-xs bg-surface-container-high text-on-surface-muted border border-outline-variant font-label text-label-sm inline-flex items-center shrink-0">
+              <span data-design-text-token="label-sm">AI</span>
+            </span>
+          </li>
+
+          <li class="rounded-md bg-surface-container border border-outline p-md flex items-start gap-md">
+            <div class="flex flex-col items-center gap-xs shrink-0 w-10">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted tabular-nums">14.1</span>
+              <!-- COMPONENT: chip-action -->
+              <span data-component-id="chip-action" data-component-type="chip" data-component-variant="action" class="min-w-8 h-8 px-sm rounded-full bg-surface-container-high text-on-surface-container-high border border-outline-variant font-title text-title-sm inline-flex items-center justify-center tabular-nums">
+                <span data-design-text-token="title-sm">1</span>
+              </span>
+            </div>
+            <p data-design-text-token="body-md" class="flex-1 font-body text-body-md text-on-surface text-pretty">Deshmukh nudges a length ball to mid-on and rotates strike quickly.</p>
+            <!-- COMPONENT: badge-ai -->
+            <span data-component-id="badge-ai" data-component-type="badge" data-component-variant="status" role="status" class="px-sm py-xs rounded-xs bg-surface-container-high text-on-surface-muted border border-outline-variant font-label text-label-sm inline-flex items-center shrink-0">
+              <span data-design-text-token="label-sm">AI</span>
+            </span>
+          </li>
+
+          <li class="rounded-md bg-surface-container border border-live-red p-md flex items-start gap-md">
+            <div class="flex flex-col items-center gap-xs shrink-0 w-10">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted tabular-nums">13.6</span>
+              <!-- COMPONENT: chip-wicket -->
+              <span data-component-id="chip-wicket" data-component-type="chip" data-component-variant="action" class="min-w-8 h-8 px-sm rounded-full bg-live-red text-on-live-red font-title text-title-sm inline-flex items-center justify-center">
+                <span data-design-text-token="title-sm">W</span>
+              </span>
+            </div>
+            <p data-design-text-token="body-md" class="flex-1 font-body text-body-md text-on-surface text-pretty">OUT! Yadav top-edges the slower bouncer, keeper settles underneath at short fine.</p>
+            <!-- COMPONENT: badge-ai -->
+            <span data-component-id="badge-ai" data-component-type="badge" data-component-variant="status" role="status" class="px-sm py-xs rounded-xs bg-surface-container-high text-on-surface-muted border border-outline-variant font-label text-label-sm inline-flex items-center shrink-0">
+              <span data-design-text-token="label-sm">AI</span>
+            </span>
+          </li>
+
+          <li class="rounded-md bg-surface-container border border-outline p-md flex items-start gap-md">
+            <div class="flex flex-col items-center gap-xs shrink-0 w-10">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted tabular-nums">13.5</span>
+              <!-- COMPONENT: chip-extra -->
+              <span data-component-id="chip-extra" data-component-type="chip" data-component-variant="action" class="min-w-8 h-8 px-sm rounded-full bg-primary-container text-on-primary-container border border-primary font-label text-label-md inline-flex items-center justify-center">
+                <span data-design-text-token="label-md">Nb</span>
+              </span>
+            </div>
+            <p data-design-text-token="body-md" class="flex-1 font-body text-body-md text-on-surface text-pretty">Overstepped! Front-foot no-ball called, free hit coming up next.</p>
+            <!-- COMPONENT: badge-ai -->
+            <span data-component-id="badge-ai" data-component-type="badge" data-component-variant="status" role="status" class="px-sm py-xs rounded-xs bg-surface-container-high text-on-surface-muted border border-outline-variant font-label text-label-sm inline-flex items-center shrink-0">
+              <span data-design-text-token="label-sm">AI</span>
+            </span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- RIGHT COLUMN: Tabs for Predict, Chat, Ask, Leaders -->
+      <aside aria-label="Interactive match panel" class="col-span-4 rounded-md bg-surface-container border border-outline p-page flex flex-col gap-md">
+        <!-- 4 Tabs -->
+        <div role="tablist" aria-label="Match companion tabs" class="grid grid-cols-4 gap-xs rounded-sm bg-surface border border-outline p-xs">
+          <button type="button" role="tab" data-right-tab="predict" aria-selected="true" class="min-h-touch rounded-xs bg-primary-container text-on-primary-container font-label text-label-md">Predict</button>
+          <button type="button" role="tab" data-right-tab="chat" aria-selected="false" class="min-h-touch rounded-xs text-on-surface-muted font-label text-label-md">Chat</button>
+          <button type="button" role="tab" data-right-tab="ask" aria-selected="false" class="min-h-touch rounded-xs text-on-surface-muted font-label text-label-md">Ask</button>
+          <button type="button" role="tab" data-right-tab="leaders" aria-selected="false" class="min-h-touch rounded-xs text-on-surface-muted font-label text-label-md">Leaders</button>
+        </div>
+
+        <!-- Tab 1: Predict -->
+        <div id="tab-predict" class="flex flex-col gap-md">
+          <div class="rounded-sm bg-success-green-container text-on-success-green-container border border-success-green px-md py-sm flex items-center justify-between gap-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Over 14: 11 runs (11+)</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm tabular-nums">+10 pts</span>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <div class="flex items-center justify-between">
+              <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Runs in over 16?</h3>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-boundary-yellow tabular-nums">18s left</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">10 points exact, 3 points neighbouring.</p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-sm">
+            <button type="button" class="min-h-touch rounded-md bg-surface-container-high border border-outline-variant py-md flex flex-col items-center justify-center gap-xs hover:border-primary">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">0-5</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Tight</span>
+            </button>
+            <button type="button" class="min-h-touch rounded-md bg-primary-container border-2 border-primary py-md flex flex-col items-center justify-center gap-xs">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-primary-container tabular-nums">6-10</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-primary-container">Steady</span>
+            </button>
+            <button type="button" class="min-h-touch rounded-md bg-surface-container-high border border-outline-variant py-md flex flex-col items-center justify-center gap-xs hover:border-primary">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">11+</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Big over</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-xs pt-sm border-t border-outline">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Recent calls</span>
+            <div class="flex items-center justify-between text-body-sm">
+              <span class="text-on-surface tabular-nums">Ov 14 • Picked 11+</span>
+              <span class="text-on-success-green-container bg-success-green-container px-sm py-xs rounded-xs font-label text-label-sm tabular-nums">+10 pts</span>
+            </div>
+            <div class="flex items-center justify-between text-body-sm">
+              <span class="text-on-surface tabular-nums">Ov 13 • Picked 6-10</span>
+              <span class="text-on-success-green-container bg-success-green-container px-sm py-xs rounded-xs font-label text-label-sm tabular-nums">+10 pts</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Chat -->
+        <div id="tab-chat" hidden class="flex flex-col gap-md">
+          <div class="flex flex-col gap-sm">
+            <div class="rounded-md bg-surface border border-outline p-sm flex flex-col gap-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Aarav S. • 8:41 PM</span>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Kulkarni is timing everything cleanly tonight!</p>
+            </div>
+            <div class="rounded-md bg-primary-container text-on-primary-container border border-primary p-sm self-end max-w-xs">
+              <p data-design-text-token="body-sm" class="font-body text-body-sm">38 off 33 is very gettable from here.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-sm pt-sm border-t border-outline">
+            <input type="text" placeholder="Cheer for MUM or DEL..." aria-label="Chat message" class="flex-1 min-h-touch rounded-sm bg-surface border border-outline-variant px-md text-body-sm text-on-surface placeholder:text-on-surface-muted">
+            <button type="button" aria-label="Send message" class="w-touch h-touch rounded-sm bg-primary text-on-primary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">send</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab 3: Ask -->
+        <div id="tab-ask" hidden class="flex flex-col gap-md">
+          <div class="flex flex-wrap gap-xs">
+            <button type="button" class="min-h-touch px-md rounded-full bg-surface-container-high text-on-surface-container-high border border-outline-variant font-label text-label-sm">Top scorer?</button>
+            <button type="button" class="min-h-touch px-md rounded-full bg-surface-container-high text-on-surface-container-high border border-outline-variant font-label text-label-sm">Required rate?</button>
+          </div>
+          <div class="rounded-md bg-surface border border-outline p-md flex flex-col gap-sm">
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">R. Kulkarni leads MUM with 68 off 41 balls (SR 165.9).</p>
+            <span data-design-text-token="label-sm" class="self-start px-sm py-xs rounded-xs bg-surface-container-high text-on-surface-muted font-label text-label-sm">From match data</span>
+          </div>
+          <div class="flex items-center gap-sm pt-sm border-t border-outline">
+            <input type="text" placeholder="Ask about this match..." aria-label="Ask the match" class="flex-1 min-h-touch rounded-sm bg-surface border border-outline-variant px-md text-body-sm text-on-surface placeholder:text-on-surface-muted">
+            <button type="button" aria-label="Voice question" class="w-touch h-touch rounded-sm bg-surface-container-high text-on-surface border border-outline inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">mic</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab 4: Leaders -->
+        <div id="tab-leaders" hidden class="flex flex-col gap-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Top Predictors</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-success-green-container bg-success-green-container px-sm py-xs rounded-full">Updates live</span>
+          </div>
+          <div class="rounded-sm bg-surface border border-boundary-yellow px-md py-sm flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">#1 Aarav S.</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-boundary-yellow tabular-nums">148 pts</span>
+          </div>
+          <div class="rounded-sm bg-surface border border-outline px-md py-sm flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">#2 Priya M.</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tabular-nums">139 pts</span>
+          </div>
+          <div class="rounded-sm bg-surface border border-outline px-md py-sm flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">#3 Rohan K.</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tabular-nums">131 pts</span>
+          </div>
+          <div class="rounded-sm bg-primary-container text-on-primary-container border border-primary px-md py-sm flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md">#14 You (Vikram)</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-boundary-yellow tabular-nums">94 pts</span>
+          </div>
+        </div>
+      </aside>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const tabs = document.querySelectorAll('[data-right-tab]');
+      const panels = {
+        predict: document.getElementById('tab-predict'),
+        chat: document.getElementById('tab-chat'),
+        ask: document.getElementById('tab-ask'),
+        leaders: document.getElementById('tab-leaders'),
+      };
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const target = tab.dataset.rightTab;
+          tabs.forEach((t) => {
+            const active = t === tab;
+            t.setAttribute('aria-selected', String(active));
+            t.className = active
+              ? 'min-h-touch rounded-xs bg-primary-container text-on-primary-container font-label text-label-md'
+              : 'min-h-touch rounded-xs text-on-surface-muted font-label text-label-md';
+          });
+          Object.keys(panels).forEach((key) => {
+            panels[key].hidden = key !== target;
+          });
+        });
+      });
+
+      const alertBtn = document.getElementById('wicket-alert-btn');
+      const alertIcon = document.getElementById('wicket-alert-icon');
+      if (alertBtn && alertIcon) {
+        alertBtn.addEventListener('click', function () {
+          const isActive = alertBtn.getAttribute('aria-pressed') === 'true';
+          const next = !isActive;
+          alertBtn.setAttribute('aria-pressed', String(next));
+          alertIcon.textContent = next ? 'notifications_active' : 'notifications_off';
+          alertIcon.style.fontVariationSettings = next ? "'FILL' 1" : "'FILL' 0";
+          alertBtn.classList.toggle('text-boundary-yellow', next);
+          alertBtn.classList.toggle('text-on-surface-muted', !next);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

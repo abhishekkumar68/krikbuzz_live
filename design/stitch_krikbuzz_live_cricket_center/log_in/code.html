@@ -1,0 +1,246 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log In — Krikbuzz Live</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0D1528',
+        'on-surface': '#F5F7FF',
+        'surface-container': '#16213A',
+        'on-surface-container': '#F5F7FF',
+        'surface-container-high': '#283044',
+        'on-surface-container-high': '#F5F7FF',
+        'on-surface-muted': '#A9B4CF',
+        'outline': '#283044',
+        'outline-variant': '#3F465C',
+        'primary': '#3B6CFF',
+        'on-primary': '#000000',
+        'primary-container': '#00277F',
+        'on-primary-container': '#DCE1FF',
+        'live-red': '#FF4D3D',
+        'on-live-red': '#000000',
+        'live-red-container': '#690002',
+        'on-live-red-container': '#FFDAD5',
+        'boundary-yellow': '#FFC800',
+        'on-boundary-yellow': '#0D1528',
+        'boundary-yellow-container': '#3E2E00',
+        'on-boundary-yellow-container': '#FFDF92',
+        'success-green': '#22B455',
+        'on-success-green': '#002109',
+        'success-green-container': '#003914',
+        'on-success-green-container': '#C5FFC8',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'page': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'touch': '44px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-score': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-score-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '100ms',
+        'feed-enter': '180ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'feed-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'feed-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Header -->
+    <header class="px-page py-sm flex items-center justify-between gap-sm">
+      <!-- COMPONENT: button-icon -->
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back to matches" class="w-touch h-touch shrink-0 rounded-sm bg-surface-container text-on-surface-container inline-flex items-center justify-center border border-outline transition-colors duration-tap-feedback ease-tap-feedback hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">arrow_back</span>
+      </button>
+
+      <!-- State Switcher -->
+      <div role="tablist" aria-label="Form state" class="inline-flex rounded-sm bg-surface-container border border-outline p-xs gap-xs">
+        <button type="button" role="tab" data-auth-state="default" aria-selected="false" class="min-h-touch px-sm rounded-xs text-on-surface-muted font-label text-label-sm">Default</button>
+        <button type="button" role="tab" data-auth-state="error" aria-selected="true" class="min-h-touch px-sm rounded-xs bg-primary-container text-on-primary-container font-label text-label-sm">Errors</button>
+        <button type="button" role="tab" data-auth-state="loading" aria-selected="false" class="min-h-touch px-sm rounded-xs text-on-surface-muted font-label text-label-sm">Loading</button>
+      </div>
+    </header>
+
+    <!-- Centered Auth Card -->
+    <main class="flex-1 px-page py-lg flex flex-col justify-center gap-lg">
+      <div class="flex flex-col items-center text-center gap-sm">
+        <svg width="40" height="40" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#16213A" stroke="#283044" stroke-width="1"></rect>
+          <rect x="9" y="9" width="2.5" height="14" rx="1.25" fill="#F5F7FF"></rect>
+          <rect x="14.75" y="9" width="2.5" height="14" rx="1.25" fill="#F5F7FF"></rect>
+          <rect x="20.5" y="9" width="2.5" height="14" rx="1.25" fill="#F5F7FF"></rect>
+          <rect x="8.5" y="7" width="6.5" height="2" rx="1" fill="#FFC800"></rect>
+          <rect x="17" y="7" width="6.5" height="2" rx="1" fill="#FFC800"></rect>
+          <circle cx="24" cy="23" r="3.5" fill="#3B6CFF"></circle>
+        </svg>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Log in to Krikbuzz Live</h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Predict overs, join fan chat, and track your rank.</p>
+      </div>
+
+      <section class="rounded-md bg-surface-container border border-outline p-page flex flex-col gap-md">
+        <form id="login-form" class="flex flex-col gap-md" novalidate>
+          <!-- Email -->
+          <div class="flex flex-col gap-xs">
+            <label for="login-email" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Email</label>
+            <input id="login-email" type="email" value="vikram@example" autocomplete="email" placeholder="you@example.com" aria-describedby="login-email-error" class="w-full min-h-touch rounded-sm bg-surface border border-live-red px-md text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary">
+            <p id="login-email-error" data-design-text-token="label-sm" class="font-label text-label-sm text-on-live-red-container flex items-center gap-xs">
+              <span class="material-symbols-outlined text-title-sm shrink-0" aria-hidden="true">error</span>
+              <span>Enter a valid email address.</span>
+            </p>
+          </div>
+
+          <!-- Password with Show/Hide -->
+          <div class="flex flex-col gap-xs">
+            <label for="login-password" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Password</label>
+            <div class="relative flex items-center">
+              <input id="login-password" type="password" value="1234" autocomplete="current-password" placeholder="Enter your password" aria-describedby="login-password-error" class="w-full min-h-touch rounded-sm bg-surface border border-live-red pl-md pr-12 text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary">
+              <button id="toggle-pw-btn" type="button" aria-label="Show password" aria-pressed="false" class="absolute right-0 w-touch h-touch inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface">
+                <span id="toggle-pw-icon" class="material-symbols-outlined text-headline-md" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+            <p id="login-password-error" data-design-text-token="label-sm" class="font-label text-label-sm text-on-live-red-container flex items-center gap-xs">
+              <span class="material-symbols-outlined text-title-sm shrink-0" aria-hidden="true">error</span>
+              <span>Password must be at least 8 characters.</span>
+            </p>
+          </div>
+
+          <!-- Submit / Loading Button -->
+          <!-- COMPONENT: button-primary -->
+          <button id="login-submit-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="min-h-touch w-full px-page py-sm rounded-sm bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-sm transition-colors duration-tap-feedback ease-tap-feedback hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface">
+            <span id="login-spinner" hidden class="material-symbols-outlined text-headline-md" aria-hidden="true">progress_activity</span>
+            <span id="login-btn-text" data-design-text-token="label-lg">Log in</span>
+          </button>
+        </form>
+
+        <div class="pt-sm border-t border-outline flex items-center justify-center">
+          <a href="#sign-up" class="min-h-touch px-sm inline-flex items-center gap-xs font-label text-label-md text-on-surface-muted hover:text-on-surface">
+            <span data-design-text-token="label-md">New to Krikbuzz Live?</span>
+            <span data-design-text-token="label-md" class="text-boundary-yellow underline">Sign up</span>
+          </a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const pwInput = document.getElementById('login-password');
+      const toggleBtn = document.getElementById('toggle-pw-btn');
+      const toggleIcon = document.getElementById('toggle-pw-icon');
+      const emailInput = document.getElementById('login-email');
+      const emailErr = document.getElementById('login-email-error');
+      const pwErr = document.getElementById('login-password-error');
+      const submitBtn = document.getElementById('login-submit-btn');
+      const spinner = document.getElementById('login-spinner');
+      const btnText = document.getElementById('login-btn-text');
+      const stateTabs = document.querySelectorAll('[data-auth-state]');
+
+      toggleBtn.addEventListener('click', () => {
+        const show = pwInput.type === 'password';
+        pwInput.type = show ? 'text' : 'password';
+        toggleBtn.setAttribute('aria-pressed', String(show));
+        toggleBtn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        toggleIcon.textContent = show ? 'visibility_off' : 'visibility';
+      });
+
+      function setAuthState(state) {
+        stateTabs.forEach((tab) => {
+          const active = tab.dataset.authState === state;
+          tab.setAttribute('aria-selected', String(active));
+          tab.className = active
+            ? 'min-h-touch px-sm rounded-xs bg-primary-container text-on-primary-container font-label text-label-sm'
+            : 'min-h-touch px-sm rounded-xs text-on-surface-muted font-label text-label-sm';
+        });
+
+        const showErrors = state === 'error';
+        const isLoading = state === 'loading';
+
+        emailErr.hidden = !showErrors;
+        pwErr.hidden = !showErrors;
+        emailInput.classList.toggle('border-live-red', showErrors);
+        emailInput.classList.toggle('border-outline-variant', !showErrors);
+        pwInput.classList.toggle('border-live-red', showErrors);
+        pwInput.classList.toggle('border-outline-variant', !showErrors);
+
+        submitBtn.disabled = isLoading;
+        submitBtn.classList.toggle('opacity-75', isLoading);
+        spinner.hidden = !isLoading;
+        btnText.textContent = isLoading ? 'Logging in...' : 'Log in';
+      }
+
+      stateTabs.forEach((tab) => {
+        tab.addEventListener('click', () => setAuthState(tab.dataset.authState));
+      });
+
+      document.getElementById('login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        setAuthState('loading');
+      });
+    })();
+  </script>
+
+
+</body></html>

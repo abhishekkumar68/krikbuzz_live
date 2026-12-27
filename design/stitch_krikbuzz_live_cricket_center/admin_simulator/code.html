@@ -1,0 +1,295 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Simulator — Krikbuzz Live</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0D1528',
+        'on-surface': '#F5F7FF',
+        'surface-container': '#16213A',
+        'on-surface-container': '#F5F7FF',
+        'surface-container-high': '#283044',
+        'on-surface-container-high': '#F5F7FF',
+        'on-surface-muted': '#A9B4CF',
+        'outline': '#283044',
+        'outline-variant': '#3F465C',
+        'primary': '#3B6CFF',
+        'on-primary': '#000000',
+        'primary-container': '#00277F',
+        'on-primary-container': '#DCE1FF',
+        'live-red': '#FF4D3D',
+        'on-live-red': '#000000',
+        'live-red-container': '#690002',
+        'on-live-red-container': '#FFDAD5',
+        'boundary-yellow': '#FFC800',
+        'on-boundary-yellow': '#0D1528',
+        'boundary-yellow-container': '#3E2E00',
+        'on-boundary-yellow-container': '#FFDF92',
+        'success-green': '#22B455',
+        'on-success-green': '#002109',
+        'success-green-container': '#003914',
+        'on-success-green-container': '#C5FFC8',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'page': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'touch': '44px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-score': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-score-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '100ms',
+        'feed-enter': '180ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'feed-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'feed-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline">
+      <div class="px-page py-sm flex items-center justify-between gap-sm">
+        <div class="flex items-center gap-sm min-w-0">
+          <!-- COMPONENT: button-icon -->
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back to matches" class="w-touch h-touch shrink-0 rounded-sm bg-surface-container text-on-surface-container inline-flex items-center justify-center border border-outline transition-colors duration-tap-feedback ease-tap-feedback hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">arrow_back</span>
+          </button>
+          <div class="flex flex-col min-w-0">
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Admin simulator</h1>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">MUM vs DEL • Operator</span>
+          </div>
+        </div>
+
+        <!-- Role State Switcher -->
+        <div role="tablist" aria-label="Access state" class="inline-flex rounded-sm bg-surface-container border border-outline p-xs gap-xs shrink-0">
+          <button type="button" role="tab" data-admin-state="admin" aria-selected="true" class="min-h-touch px-sm rounded-xs bg-primary-container text-on-primary-container font-label text-label-sm">Admin</button>
+          <button type="button" role="tab" data-admin-state="forbidden" aria-selected="false" class="min-h-touch px-sm rounded-xs text-on-surface-muted font-label text-label-sm">403</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Admin Panel -->
+    <main id="admin-panel" class="flex-1 px-page pt-md pb-xl flex flex-col gap-md">
+
+      <!-- Match Telemetry -->
+      <section aria-label="Simulator telemetry" class="rounded-md bg-surface-container border border-outline p-page grid grid-cols-3 gap-sm">
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Status</span>
+          <span id="sim-status" data-design-text-token="title-sm" class="font-title text-title-sm text-on-success-green-container px-sm py-xs rounded-xs bg-success-green-container self-start">Running</span>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Current seq</span>
+          <span id="sim-seq" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">#184</span>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Connected fans</span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-boundary-yellow tabular-nums">14,280</span>
+        </div>
+      </section>
+
+      <!-- Simulator Controls -->
+      <section aria-label="Match controls" class="rounded-md bg-surface-container border border-outline p-page flex flex-col gap-sm">
+        <!-- COMPONENT: button-primary -->
+        <button id="bowl-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="min-h-touch w-full px-page py-sm rounded-sm bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-sm transition-colors duration-tap-feedback ease-tap-feedback hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">sports_baseball</span>
+          <span data-design-text-token="label-lg">Bowl one ball</span>
+        </button>
+
+        <div class="grid grid-cols-[1fr_1fr_1.35fr] gap-sm">
+          <button id="start-btn" type="button" class="min-h-touch px-sm rounded-sm bg-success-green-container text-on-success-green-container border border-success-green font-label text-label-md inline-flex items-center justify-center">
+            <span data-design-text-token="label-md">Start</span>
+          </button>
+
+          <button id="pause-btn" type="button" class="min-h-touch px-sm rounded-sm bg-boundary-yellow-container text-on-boundary-yellow-container border border-boundary-yellow font-label text-label-md inline-flex items-center justify-center">
+            <span data-design-text-token="label-md">Pause</span>
+          </button>
+
+          <button id="reset-btn" type="button" class="min-h-touch px-sm rounded-sm bg-live-red-container text-on-live-red-container border border-live-red font-label text-label-md inline-flex items-center justify-center">
+            <span data-design-text-token="label-md">Reset innings</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Recent Event Log -->
+      <section aria-label="Recent event log" class="flex flex-col gap-sm">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Recent event log</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Latest first</span>
+        </div>
+
+        <ul id="event-log" class="flex flex-col gap-sm">
+          <li class="rounded-md bg-surface-container border border-outline px-md py-sm flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-boundary-yellow tabular-nums">#184</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">14.3 • SIX (6 runs)</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">8:43:12 PM</span>
+          </li>
+
+          <li class="rounded-md bg-surface-container border border-outline px-md py-sm flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted tabular-nums">#183</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">14.3 • Wide (1 run)</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">8:42:54 PM</span>
+          </li>
+
+          <li class="rounded-md bg-surface-container border border-outline px-md py-sm flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-boundary-yellow tabular-nums">#182</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">14.2 • FOUR (4 runs)</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">8:42:31 PM</span>
+          </li>
+
+          <li class="rounded-md bg-surface-container border border-outline px-md py-sm flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted tabular-nums">#181</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">14.1 • Single (1 run)</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">8:42:08 PM</span>
+          </li>
+        </ul>
+      </section>
+
+    </main>
+
+    <!-- 403 Forbidden State -->
+    <main id="forbidden-panel" hidden class="flex-1 px-page py-xl flex flex-col items-center justify-center text-center gap-md">
+      <div class="rounded-md bg-surface-container border border-live-red p-xl flex flex-col items-center gap-md w-full">
+        <span class="w-12 h-12 rounded-full bg-live-red-container text-on-live-red-container inline-flex items-center justify-center" aria-hidden="true">
+          <span class="material-symbols-outlined text-headline-lg">lock</span>
+        </span>
+        <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">403: admins only</h2>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted text-pretty">
+          This match simulator is restricted to verified match operators.
+        </p>
+        <!-- COMPONENT: button-primary -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="min-h-touch px-page py-sm rounded-sm bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center">
+          <span data-design-text-token="label-lg">Back to matches</span>
+        </button>
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const tabs = document.querySelectorAll('[data-admin-state]');
+      const adminPanel = document.getElementById('admin-panel');
+      const forbiddenPanel = document.getElementById('forbidden-panel');
+      const simStatus = document.getElementById('sim-status');
+      const simSeq = document.getElementById('sim-seq');
+      const eventLog = document.getElementById('event-log');
+      let seq = 184;
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const isAdmin = tab.dataset.adminState === 'admin';
+          tabs.forEach((t) => {
+            const active = t === tab;
+            t.setAttribute('aria-selected', String(active));
+            t.className = active
+              ? 'min-h-touch px-sm rounded-xs bg-primary-container text-on-primary-container font-label text-label-sm'
+              : 'min-h-touch px-sm rounded-xs text-on-surface-muted font-label text-label-sm';
+          });
+          adminPanel.hidden = !isAdmin;
+          forbiddenPanel.hidden = isAdmin;
+        });
+      });
+
+      document.getElementById('bowl-btn').addEventListener('click', () => {
+        seq += 1;
+        simSeq.textContent = '#' + seq;
+        const li = document.createElement('li');
+        li.className = 'rounded-md bg-surface-container border border-outline px-md py-sm flex items-center justify-between gap-sm';
+        li.innerHTML = '<div class="flex items-center gap-sm"><span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted tabular-nums">#' + seq + '</span><span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">14.4 • 2 runs</span></div><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">Just now</span>';
+        eventLog.prepend(li);
+      });
+
+      document.getElementById('start-btn').addEventListener('click', () => {
+        simStatus.textContent = 'Running';
+        simStatus.className = 'font-title text-title-sm text-on-success-green-container px-sm py-xs rounded-xs bg-success-green-container self-start';
+      });
+
+      document.getElementById('pause-btn').addEventListener('click', () => {
+        simStatus.textContent = 'Paused';
+        simStatus.className = 'font-title text-title-sm text-on-boundary-yellow-container px-sm py-xs rounded-xs bg-boundary-yellow-container self-start';
+      });
+
+      document.getElementById('reset-btn').addEventListener('click', () => {
+        seq = 0;
+        simSeq.textContent = '#0';
+        simStatus.textContent = 'Reset';
+        simStatus.className = 'font-title text-title-sm text-on-live-red-container px-sm py-xs rounded-xs bg-live-red-container self-start';
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,130 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  fan
+  admin
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role     @default(fan)
+  createdAt    DateTime @default(now())
+
+  predictions  Prediction[]
+  chatMessages ChatMessage[]
+}
+
+model Match {
+  id             String   @id
+  title          String
+  teamA          String
+  teamACode      String
+  teamB          String
+  teamBCode      String
+  venue          String
+  format         String   @default("T20")
+  status         String   @default("live")
+  currentLoop    Int      @default(1)
+  currentInnings Int      @default(1)
+  currentSeq     Int      @default(0)
+  scriptIndex    Int      @default(0)
+  isPaused       Boolean  @default(false)
+  pausedAt       DateTime?
+  updatedAt      DateTime @updatedAt
+  createdAt      DateTime @default(now())
+
+  balls        Ball[]
+  predictions  Prediction[]
+  chatMessages ChatMessage[]
+}
+
+model Ball {
+  id          String   @id @default(cuid())
+  matchId     String
+  seq         Int
+  loop        Int
+  innings     Int
+  over        Int      // 1-based over number (1..20)
+  ballInOver  Int      // legal ball count within the over (0..6, extras keep previous or show current)
+  striker     String
+  nonStriker  String
+  bowler      String
+  runsOffBat  Int
+  extrasType  String?  // null | "wide" | "noball" | "bye" | "legbye"
+  extrasRuns  Int      @default(0)
+  wicketKind  String?
+  playerOut   String?
+  legal       Boolean
+  // Score snapshot after this ball
+  totalRuns   Int
+  wickets     Int
+  oversText   String   // e.g. "4.3"
+  runRate     Float
+  target      Int?
+  // Metadata to help deterministic commentary/replay
+  battingTeam String
+  bowlingTeam String
+  inningsEnded Boolean @default(false)
+  matchEnded   Boolean @default(false)
+  createdAt   DateTime @default(now())
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, seq])
+  @@index([matchId, seq])
+  @@index([matchId, loop, innings, over])
+  @@index([createdAt])
+}
+
+model Prediction {
+  id        String   @id @default(cuid())
+  userId    String
+  matchId   String
+  loop      Int
+  innings   Int
+  over      Int
+  bucket    String   // "0-5" | "6-10" | "11+"
+  points    Int?     // null until scored
+  actualRuns Int?
+  scoredAt  DateTime?
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  // Strictly one prediction per user, match, loop, innings, and over
+  @@unique([userId, matchId, loop, innings, over])
+  @@index([matchId, loop, innings, over])
+  @@index([matchId, userId])
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  matchId   String
+  userId    String
+  userName  String
+  text      String   @db.VarChar(300)
+  createdAt DateTime @default(now())
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([matchId, createdAt])
+}
+
+model CommentaryCache {
+  factHash  String   @id
+  text      String
+  source    String   // "llm" | "template"
+  createdAt DateTime @default(now())
+}
