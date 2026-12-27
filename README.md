@@ -2,7 +2,7 @@
 
 Real-time T20 cricket match centre with AI commentary, over predictions, live leaderboard, moderated fan chat, and grounded **Ask the match** Q&A.
 
-- **Live URL:** `<add your Render URL after deploy>`
+- **Live URL:** `https://krikbuzz-live-q312.onrender.com`
 - **Stack:** TypeScript • React + Vite + Tailwind • Node + Express + `ws` • MongoDB Atlas (Mongoose) • Zod • Vitest + Supertest • Google Gemini (behind `LLMProvider` interface)
 
 ## Features
