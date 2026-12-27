@@ -1,0 +1,50 @@
+# G1 multi-instance scaling demo (2 app instances + MongoDB + Redis)
+services:
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  app-1:
+    build: .
+    ports:
+      - "3001:3000"
+    environment:
+      PORT: "3000"
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongo:27017/krikbuzz_live
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: change-this-demo-secret-at-least-32-chars
+      ADMIN_EMAIL: admin@krikbuzz.live
+      ADMIN_PASSWORD: ChangeMeAdmin123!
+      SIMULATOR_AUTO_START: "true"
+    depends_on:
+      - mongo
+      - redis
+
+  app-2:
+    build: .
+    ports:
+      - "3002:3000"
+    environment:
+      PORT: "3000"
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongo:27017/krikbuzz_live
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: change-this-demo-secret-at-least-32-chars
+      ADMIN_EMAIL: admin@krikbuzz.live
+      ADMIN_PASSWORD: ChangeMeAdmin123!
+      SIMULATOR_AUTO_START: "false"
+    depends_on:
+      - mongo
+      - redis
+
+volumes:
+  mongo_data:
