@@ -3,7 +3,7 @@
 Real-time T20 cricket match centre with AI commentary, over predictions, live leaderboard, moderated fan chat, and grounded **Ask the match** Q&A.
 
 - **Live URL:** `<add your Render URL after deploy>`
-- **Stack:** TypeScript • React + Vite + Tailwind • Node + Express + `ws` • MongoDB Atlas (Mongoose) • Zod • Vitest + Supertest • Groq (behind `LLMProvider` interface)
+- **Stack:** TypeScript • React + Vite + Tailwind • Node + Express + `ws` • MongoDB Atlas (Mongoose) • Zod • Vitest + Supertest • Google Gemini (behind `LLMProvider` interface)
 
 ## Features
 - **M1 Auth & Roles:** Signup/login with bcrypt, JWT Bearer auth, unique lowercase email, login rate limit, server-side DB role check (`fan` vs `admin`).
@@ -46,11 +46,11 @@ Real-time T20 cricket match centre with AI commentary, over predictions, live le
 | `ADMIN_NAME` | Seeded admin display name | `Match Admin` |
 | `SIMULATOR_INTERVAL_MS` | Delay between demo deliveries | `2500` |
 | `SIMULATOR_AUTO_START` | Auto-start `demo` on boot | `true` |
-| `LLM_API_KEY` | Groq API key (optional; falls back cleanly) | `""` |
-| `LLM_MODEL` | LLM model name | `llama-3.1-8b-instant` |
-| `LLM_BASE_URL` | OpenAI-compatible API base URL | `https://api.groq.com/openai/v1` |
-| `LLM_RPM_CAP` | Max commentary LLM calls/minute | `15` |
-| `LLM_TIMEOUT_MS` | LLM request timeout in ms | `4000` |
+| `LLM_API_KEY` | Gemini API key (optional; falls back cleanly) | `""` |
+| `LLM_MODEL` | LLM model name | `gemini-2.5-flash` |
+| `LLM_BASE_URL` | OpenAI-compatible API base URL | `https://generativelanguage.googleapis.com/v1beta/openai` |
+| `LLM_RPM_CAP` | Max commentary LLM calls/minute | `10` |
+| `LLM_TIMEOUT_MS` | LLM request timeout in ms | `5000` |
 
 ## Tests & Load Verification
 

@@ -16,10 +16,10 @@ const envSchema = z.object({
     .string()
     .default('true')
     .transform((v) => v.toLowerCase() !== 'false' && v !== '0'),
-  LLM_PROVIDER: z.string().default('groq'),
+  LLM_PROVIDER: z.string().default('gemini'),
   LLM_API_KEY: z.string().default(''),
-  LLM_MODEL: z.string().default('llama-3.1-8b-instant'),
-  LLM_BASE_URL: z.string().default('https://api.groq.com/openai/v1'),
+  LLM_MODEL: z.string().default('gemini-2.5-flash'),
+  LLM_BASE_URL: z.string().default('https://generativelanguage.googleapis.com/v1beta/openai'),
   LLM_RPM_CAP: z.coerce.number().int().min(1).max(300).default(15),
   LLM_TIMEOUT_MS: z.coerce.number().int().min(500).max(15000).default(4000)
 });
