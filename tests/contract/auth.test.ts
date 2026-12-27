@@ -1,8 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../../server/src/app.js';
-import { prisma } from '../../server/src/db.js';
+import { connectDb, disconnectDb } from '../../server/src/db.js';
 import { loginRateLimit } from '../../server/src/middleware/rateLimit.js';
+import { UserModel } from '../../server/src/models.js';
 
 const app = createApp();
 const runId = Date.now();
@@ -12,16 +13,14 @@ const fanPassword = 'Password123!';
 describe('Phase 1: Health and Auth (M1)', () => {
   beforeAll(async () => {
     loginRateLimit.limiter.reset();
-    await prisma.$connect();
+    await connectDb();
   });
 
   afterAll(async () => {
-    await prisma.user.deleteMany({
-      where: {
-        email: { in: [fanEmail.toLowerCase(), `dup_${runId}@example.com`] }
-      }
+    await UserModel.deleteMany({
+      email: { $in: [fanEmail.toLowerCase(), `dup_${runId}@example.com`] }
     });
-    await prisma.$disconnect();
+    await disconnectDb();
   });
 
   it('GET /api/health returns {"status":"ok"}', async () => {

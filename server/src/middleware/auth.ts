@@ -1,8 +1,9 @@
 import type { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
+import mongoose from 'mongoose';
+import type { PublicUser, UserRole } from '../../../shared/src/types.js';
 import { config } from '../config.js';
-import { prisma } from '../db.js';
-import type { PublicUser } from '../../../shared/src/types.js';
+import { UserModel } from '../models.js';
 
 export interface AuthPayload {
   sub: string;
@@ -30,7 +31,7 @@ function extractBearerToken(req: Request): string | null {
 }
 
 /**
- * Verifies Bearer JWT and loads the current user and role from PostgreSQL.
+ * Verifies Bearer JWT and loads the current user and role from MongoDB.
  * Roles are never trusted from the token payload alone.
  */
 export async function requireAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -43,7 +44,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
   let payload: AuthPayload;
   try {
     payload = jwt.verify(token, config.JWT_SECRET) as AuthPayload;
-    if (!payload?.sub || typeof payload.sub !== 'string') {
+    if (!payload?.sub || !mongoose.isValidObjectId(payload.sub)) {
       res.status(401).json({ error: 'Invalid token' });
       return;
     }
@@ -53,15 +54,17 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
   }
 
   try {
-    const user = await prisma.user.findUnique({
-      where: { id: payload.sub },
-      select: { id: true, email: true, name: true, role: true }
-    });
+    const user = await UserModel.findById(payload.sub).select('email name role').lean();
     if (!user) {
       res.status(401).json({ error: 'User not found' });
       return;
     }
-    req.user = user;
+    req.user = {
+      id: String(user._id),
+      email: user.email,
+      name: user.name,
+      role: user.role as UserRole
+    };
     next();
   } catch (err) {
     next(err);

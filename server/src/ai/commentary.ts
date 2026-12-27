@@ -1,19 +1,18 @@
 import crypto from 'node:crypto';
 import type { BallEvent, CommentaryDTO } from '../../../shared/src/types.js';
 import { config } from '../config.js';
-import { prisma } from '../db.js';
 import { MATCH_SCRIPTS } from '../engine/scripts.js';
+import { CommentaryCacheModel } from '../models.js';
 import { validateCommentaryOutput } from './guardrails.js';
 import { defaultLlmProvider, type LlmProvider } from './provider.js';
 
-// Collect all fictional player names across scripts so guardrails reject cross-ball hallucinations
 const ALL_PLAYERS = Array.from(
   new Set(MATCH_SCRIPTS.flatMap((s) => [...s.playersA, ...s.playersB]))
 );
 
 /**
  * Deterministic SHA-256 hash of a ball's cricket facts so repeated scripted loops
- * reuse cached AI commentary from PostgreSQL instead of burning free-tier RPM.
+ * reuse cached AI commentary from MongoDB instead of burning free-tier RPM.
  */
 export function hashBallFacts(ball: BallEvent): string {
   const canonical = JSON.stringify({
@@ -33,9 +32,6 @@ export function hashBallFacts(ball: BallEvent): string {
   return crypto.createHash('sha256').update(canonical).digest('hex');
 }
 
-/**
- * Grounded template fallback sentence built strictly from the ball facts.
- */
 export function buildTemplateCommentary(ball: BallEvent): string {
   const prefix = `${ball.over - 1}.${ball.ballInOver} ${ball.bowler} to ${ball.striker}:`;
   if (ball.wicket.kind && ball.wicket.playerOut) {
@@ -64,13 +60,6 @@ export function buildTemplateCommentary(ball: BallEvent): string {
   return `${prefix} ${ball.runsOffBat} run${ball.runsOffBat === 1 ? '' : 's'} taken. ${ball.score.runs}/${ball.score.wickets} (${ball.score.overs}).`;
 }
 
-/**
- * Non-blocking commentary generator with:
- * - DB cache keyed by SHA-256 hash of ball facts
- * - Throttled RPM window respecting LLM_RPM_CAP
- * - Strict number & player-name guardrail check
- * - Instant template fallback whenever AI is unconfigured, throttled, down, or rejected
- */
 export class CommentaryService {
   private requestTimestamps: number[] = [];
   private readonly provider: LlmProvider;
@@ -94,9 +83,8 @@ export class CommentaryService {
   async generateForBall(ball: BallEvent): Promise<CommentaryDTO> {
     const factHash = hashBallFacts(ball);
 
-    // 1. Check persistent cache first (scripted loops hit cache 100%)
     try {
-      const cached = await prisma.commentaryCache.findUnique({ where: { factHash } });
+      const cached = await CommentaryCacheModel.findOne({ factHash }).lean();
       if (cached) {
         return {
           matchId: ball.matchId,
@@ -111,17 +99,10 @@ export class CommentaryService {
 
     const template = buildTemplateCommentary(ball);
 
-    // 2. If LLM not configured or RPM cap reached, emit template immediately
     if (!this.provider.isConfigured || !this.canCallLlm()) {
-      return {
-        matchId: ball.matchId,
-        ballSeq: ball.seq,
-        text: template,
-        source: 'template'
-      };
+      return { matchId: ball.matchId, ballSeq: ball.seq, text: template, source: 'template' };
     }
 
-    // 3. Call LLM using ONLY this ball's structured JSON facts
     try {
       const factsJson = JSON.stringify({
         over: ball.over,
@@ -154,13 +135,11 @@ export class CommentaryService {
       }
 
       const cleanText = candidate.trim();
-      await prisma.commentaryCache
-        .upsert({
-          where: { factHash },
-          update: {},
-          create: { factHash, text: cleanText, source: 'llm' }
-        })
-        .catch(() => {});
+      await CommentaryCacheModel.findOneAndUpdate(
+        { factHash },
+        { $setOnInsert: { factHash, text: cleanText, source: 'llm' } },
+        { upsert: true }
+      ).catch(() => {});
 
       return { matchId: ball.matchId, ballSeq: ball.seq, text: cleanText, source: 'llm' };
     } catch {

@@ -1,9 +1,9 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { prisma } from '../db.js';
 import { dbBallToEvent, simulator } from '../engine/simulator.js';
 import { requireAdmin, requireAuth } from '../middleware/auth.js';
 import { HttpError } from '../middleware/errorHandler.js';
+import { BallModel, MatchModel, type BallDoc } from '../models.js';
 
 export const matchesRouter = Router();
 
@@ -15,16 +15,13 @@ const simulateSchema = z
 
 matchesRouter.get('/matches', async (_req, res, next) => {
   try {
-    const matches = await prisma.match.findMany({ orderBy: { createdAt: 'asc' } });
+    const matches = await MatchModel.find().sort({ createdAt: 1 }).lean();
 
     const enriched = await Promise.all(
       matches.map(async (m) => {
-        const lastBall = await prisma.ball.findFirst({
-          where: { matchId: m.id },
-          orderBy: { seq: 'desc' }
-        });
+        const lastBall = await BallModel.findOne({ matchId: m._id }).sort({ seq: -1 }).lean();
         return {
-          id: m.id,
+          id: m._id,
           title: m.title,
           teamA: m.teamA,
           teamACode: m.teamACode,
@@ -43,7 +40,7 @@ matchesRouter.get('/matches', async (_req, res, next) => {
                 wickets: lastBall.wickets,
                 overs: lastBall.oversText,
                 runRate: lastBall.runRate,
-                target: lastBall.target
+                target: lastBall.target ?? null
               }
             : { runs: 0, wickets: 0, overs: '0.0', runRate: 0, target: null }
         };
@@ -60,8 +57,8 @@ matchesRouter.get('/matches', async (_req, res, next) => {
 matchesRouter.get('/matches/:id/balls', async (req, res, next) => {
   try {
     const matchId = req.params.id;
-    const match = await prisma.match.findUnique({ where: { id: matchId }, select: { id: true } });
-    if (!match) {
+    const exists = await MatchModel.exists({ _id: matchId });
+    if (!exists) {
       throw new HttpError(404, 'Match not found');
     }
 
@@ -74,15 +71,14 @@ matchesRouter.get('/matches/:id/balls', async (req, res, next) => {
       since = parsed;
     }
 
-    const rows = await prisma.ball.findMany({
-      where: {
-        matchId,
-        seq: { gt: since }
-      },
-      orderBy: { seq: 'asc' }
-    });
+    const rows = await BallModel.find({
+      matchId,
+      seq: { $gt: since }
+    })
+      .sort({ seq: 1 })
+      .lean();
 
-    res.json({ balls: rows.map(dbBallToEvent) });
+    res.json({ balls: rows.map((r) => dbBallToEvent(r as unknown as BallDoc)) });
   } catch (err) {
     next(err);
   }
@@ -92,8 +88,8 @@ matchesRouter.get('/matches/:id/balls', async (req, res, next) => {
 matchesRouter.post('/matches/:id/simulate', requireAuth, requireAdmin, async (req, res, next) => {
   try {
     const matchId = req.params.id;
-    const match = await prisma.match.findUnique({ where: { id: matchId }, select: { id: true } });
-    if (!match) {
+    const exists = await MatchModel.exists({ _id: matchId });
+    if (!exists) {
       throw new HttpError(404, 'Match not found');
     }
 

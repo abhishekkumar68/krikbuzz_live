@@ -1,10 +1,10 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { moderateChatMessage } from '../ai/moderation.js';
-import { prisma } from '../db.js';
 import { requireAuth } from '../middleware/auth.js';
 import { HttpError } from '../middleware/errorHandler.js';
 import { SlidingWindowLimiter } from '../middleware/rateLimit.js';
+import { ChatMessageModel, MatchModel } from '../models.js';
 import { realtimeHub } from '../realtime/hub.js';
 
 export const chatRouter = Router();
@@ -23,18 +23,17 @@ const chatBodySchema = z.object({
 chatRouter.get('/matches/:id/chat', async (req, res, next) => {
   try {
     const matchId = req.params.id;
-    const match = await prisma.match.findUnique({ where: { id: matchId }, select: { id: true } });
-    if (!match) throw new HttpError(404, 'Match not found');
+    const exists = await MatchModel.exists({ _id: matchId });
+    if (!exists) throw new HttpError(404, 'Match not found');
 
-    const rows = await prisma.chatMessage.findMany({
-      where: { matchId },
-      orderBy: { createdAt: 'desc' },
-      take: 50
-    });
+    const rows = await ChatMessageModel.find({ matchId })
+      .sort({ createdAt: -1 })
+      .limit(50)
+      .lean();
 
     res.json({
       messages: rows.reverse().map((r) => ({
-        id: r.id,
+        id: String(r._id),
         matchId: r.matchId,
         userId: r.userId,
         userName: r.userName,
@@ -52,8 +51,8 @@ chatRouter.post('/matches/:id/chat', requireAuth, async (req, res, next) => {
     const matchId = req.params.id;
     const user = req.user!;
 
-    const match = await prisma.match.findUnique({ where: { id: matchId }, select: { id: true } });
-    if (!match) throw new HttpError(404, 'Match not found');
+    const exists = await MatchModel.exists({ _id: matchId });
+    if (!exists) throw new HttpError(404, 'Match not found');
 
     const { text } = chatBodySchema.parse(req.body);
 
@@ -70,17 +69,15 @@ chatRouter.post('/matches/:id/chat', requireAuth, async (req, res, next) => {
       throw new HttpError(422, mod.reason ?? 'Message blocked for abusive content');
     }
 
-    const saved = await prisma.chatMessage.create({
-      data: {
-        matchId,
-        userId: user.id,
-        userName: user.name,
-        text
-      }
+    const saved = await ChatMessageModel.create({
+      matchId,
+      userId: user.id,
+      userName: user.name,
+      text
     });
 
     const dto = {
-      id: saved.id,
+      id: String(saved._id),
       matchId: saved.matchId,
       userId: saved.userId,
       userName: saved.userName,

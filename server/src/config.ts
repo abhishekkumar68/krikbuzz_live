@@ -5,7 +5,7 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   CORS_ORIGIN: z.string().default('*'),
-  DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
+  MONGODB_URI: z.string().min(1, 'MONGODB_URI is required'),
   JWT_SECRET: z.string().min(16, 'JWT_SECRET must be at least 16 characters'),
   JWT_EXPIRES_IN: z.string().default('7d'),
   ADMIN_EMAIL: z.string().email().default('admin@krikbuzz.live'),
@@ -30,8 +30,8 @@ const parsed = envSchema.safeParse({
   ...(process.env.NODE_ENV === 'test' && !process.env.JWT_SECRET
     ? { JWT_SECRET: 'test-only-jwt-secret-at-least-32-chars' }
     : {}),
-  ...(process.env.NODE_ENV === 'test' && !process.env.DATABASE_URL
-    ? { DATABASE_URL: 'postgresql://test:test@localhost:5432/test' }
+  ...(process.env.NODE_ENV === 'test' && !process.env.MONGODB_URI
+    ? { MONGODB_URI: 'mongodb://127.0.0.1:27017/krikbuzz_test' }
     : {})
 });
 

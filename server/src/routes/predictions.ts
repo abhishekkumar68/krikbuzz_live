@@ -1,10 +1,12 @@
 import { Router } from 'express';
+import mongoose from 'mongoose';
 import { z } from 'zod';
 import type { BallEvent, LeaderboardEntry, PredictionBucket } from '../../../shared/src/types.js';
-import { prisma } from '../db.js';
+import { isDuplicateKeyError } from '../db.js';
 import { getNextPredictableOver, scorePrediction } from '../engine/scoring.js';
 import { requireAuth } from '../middleware/auth.js';
 import { HttpError } from '../middleware/errorHandler.js';
+import { BallModel, MatchModel, PredictionModel, UserModel } from '../models.js';
 import { realtimeHub } from '../realtime/hub.js';
 
 export const predictionsRouter = Router();
@@ -16,34 +18,37 @@ const createPredictionSchema = z.object({
 });
 
 export async function buildLeaderboard(matchId: string): Promise<LeaderboardEntry[]> {
-  const rows = await prisma.prediction.groupBy({
-    by: ['userId'],
-    where: { matchId },
-    _sum: { points: true },
-    _count: { id: true }
-  });
+  const agg = await PredictionModel.aggregate<{
+    _id: string;
+    points: number;
+    correctCount: number;
+    predictionsCount: number;
+  }>([
+    { $match: { matchId } },
+    {
+      $group: {
+        _id: '$userId',
+        points: { $sum: { $ifNull: ['$points', 0] } },
+        correctCount: { $sum: { $cond: [{ $eq: ['$points', 10] }, 1, 0] } },
+        predictionsCount: { $sum: 1 }
+      }
+    }
+  ]);
 
-  const correctRows = await prisma.prediction.groupBy({
-    by: ['userId'],
-    where: { matchId, points: 10 },
-    _count: { id: true }
-  });
-  const correctMap = new Map(correctRows.map((r) => [r.userId, r._count.id]));
+  const userIds = agg.map((r) => r._id).filter((id) => mongoose.isValidObjectId(id));
+  const users = await UserModel.find({ _id: { $in: userIds } })
+    .select('name')
+    .lean();
+  const userNameMap = new Map(users.map((u) => [String(u._id), u.name]));
 
-  const users = await prisma.user.findMany({
-    where: { id: { in: rows.map((r) => r.userId) } },
-    select: { id: true, name: true }
-  });
-  const userNameMap = new Map(users.map((u) => [u.id, u.name]));
-
-  const entries: LeaderboardEntry[] = rows
+  const entries: LeaderboardEntry[] = agg
     .map((r) => ({
       rank: 0,
-      userId: r.userId,
-      name: userNameMap.get(r.userId) ?? 'Fan',
-      points: r._sum.points ?? 0,
-      correctCount: correctMap.get(r.userId) ?? 0,
-      predictionsCount: r._count.id
+      userId: r._id,
+      name: userNameMap.get(r._id) ?? 'Fan',
+      points: r.points,
+      correctCount: r.correctCount,
+      predictionsCount: r.predictionsCount
     }))
     .sort((a, b) => b.points - a.points || b.correctCount - a.correctCount || a.name.localeCompare(b.name));
 
@@ -52,20 +57,19 @@ export async function buildLeaderboard(matchId: string): Promise<LeaderboardEntr
 
 /**
  * Called after each ball is saved.
- * - On the FIRST delivery of an over (legal or not), announces prediction lock over WS.
+ * - On the FIRST delivery of an over (legal or not), broadcasts prediction lock event.
  * - On the LAST delivery of an over (6th legal ball or inningsEnded), scores all unscored
- *   predictions for that (matchId, loop, innings, over) exactly once and broadcasts leaderboard.
+ *   predictions for that (matchId, loop, innings, over) EXACTLY ONCE using atomic updates
+ *   guarded by `{ scoredAt: null }`, then broadcasts the updated leaderboard.
  */
 export async function handleBallPredictions(ball: BallEvent): Promise<void> {
-  // Check if this is the first delivery of this over (lock moment)
-  const deliveriesInOver = await prisma.ball.count({
-    where: {
-      matchId: ball.matchId,
-      loop: ball.loop,
-      innings: ball.innings,
-      over: ball.over
-    }
+  const deliveriesInOver = await BallModel.countDocuments({
+    matchId: ball.matchId,
+    loop: ball.loop,
+    innings: ball.innings,
+    over: ball.over
   });
+
   if (deliveriesInOver === 1) {
     void realtimeHub.broadcast(ball.matchId, {
       type: 'prediction',
@@ -80,46 +84,39 @@ export async function handleBallPredictions(ball: BallEvent): Promise<void> {
   const overComplete = (ball.legal && ball.ballInOver === 6) || ball.inningsEnded;
   if (!overComplete) return;
 
-  // Compute total runs in this over (including all extras)
-  const overBalls = await prisma.ball.findMany({
-    where: {
-      matchId: ball.matchId,
-      loop: ball.loop,
-      innings: ball.innings,
-      over: ball.over
-    },
-    select: { runsOffBat: true, extrasRuns: true }
-  });
+  const overBalls = await BallModel.find({
+    matchId: ball.matchId,
+    loop: ball.loop,
+    innings: ball.innings,
+    over: ball.over
+  })
+    .select('runsOffBat extrasRuns')
+    .lean();
+
   const actualRuns = overBalls.reduce((sum, b) => sum + b.runsOffBat + b.extrasRuns, 0);
+  const winningBucket: PredictionBucket = scorePrediction('0-5', actualRuns).winningBucket;
 
-  // Score unscored predictions atomically (scoredAt: null guard guarantees exactly-once scoring)
-  const { scoredCount, winningBucket } = await prisma.$transaction(async (tx) => {
-    const unscored = await tx.prediction.findMany({
-      where: {
-        matchId: ball.matchId,
-        loop: ball.loop,
-        innings: ball.innings,
-        over: ball.over,
-        scoredAt: null
-      }
-    });
+  const unscored = await PredictionModel.find({
+    matchId: ball.matchId,
+    loop: ball.loop,
+    innings: ball.innings,
+    over: ball.over,
+    scoredAt: null
+  }).lean();
 
-    let lastWinningBucket: PredictionBucket = scorePrediction('0-5', actualRuns).winningBucket;
-    const now = new Date();
-    let count = 0;
+  const now = new Date();
+  let scoredCount = 0;
 
-    for (const pred of unscored) {
-      const { points, winningBucket: wb } = scorePrediction(pred.bucket as PredictionBucket, actualRuns);
-      lastWinningBucket = wb;
-      const updated = await tx.prediction.updateMany({
-        where: { id: pred.id, scoredAt: null },
-        data: { points, actualRuns, scoredAt: now }
-      });
-      count += updated.count;
-    }
-
-    return { scoredCount: count, winningBucket: lastWinningBucket };
-  });
+  for (const pred of unscored) {
+    const { points } = scorePrediction(pred.bucket as PredictionBucket, actualRuns);
+    // Atomic update ensures each prediction is scored strictly once even under concurrency
+    const updated = await PredictionModel.findOneAndUpdate(
+      { _id: pred._id, scoredAt: null },
+      { $set: { points, actualRuns, scoredAt: now } },
+      { new: true }
+    );
+    if (updated) scoredCount += 1;
+  }
 
   void realtimeHub.broadcast(ball.matchId, {
     type: 'prediction',
@@ -143,49 +140,52 @@ export async function handleBallPredictions(ball: BallEvent): Promise<void> {
 }
 
 predictionsRouter.post('/matches/:id/predictions', requireAuth, async (req, res, next) => {
+  const session = await mongoose.startSession();
   try {
     const matchId = req.params.id;
     const userId = req.user!.id;
     const input = createPredictionSchema.parse(req.body);
 
-    const prediction = await prisma.$transaction(async (tx) => {
-      const match = await tx.match.findUnique({
-        where: { id: matchId },
-        select: { id: true, currentLoop: true, currentInnings: true }
-      });
+    let createdPrediction: {
+      id: string;
+      matchId: string;
+      loop: number;
+      innings: number;
+      over: number;
+      bucket: string;
+      points: number | null;
+      createdAt: string;
+    } | null = null;
+
+    // Transactional lock check + next-over check + duplicate check + insert
+    // (Supported natively on MongoDB Atlas replica sets.)
+    await session.withTransaction(async () => {
+      const match = await MatchModel.findById(matchId)
+        .select('currentLoop currentInnings')
+        .session(session)
+        .lean();
       if (!match) {
         throw new HttpError(404, 'Match not found');
       }
 
       const loop = match.currentLoop;
 
-      // Lock check inside transaction: has ANY delivery (legal or not) been bowled for this over?
-      const alreadyBowled = await tx.ball.findFirst({
-        where: {
-          matchId,
-          loop,
-          innings: input.innings,
-          over: input.over
-        },
-        select: { id: true }
-      });
+      // Lock the moment the first delivery of this over is bowled (legal or not)
+      const alreadyBowled = await BallModel.exists({
+        matchId,
+        loop,
+        innings: input.innings,
+        over: input.over
+      }).session(session);
       if (alreadyBowled) {
         throw new HttpError(409, 'Predictions are locked because this over has already started');
       }
 
-      // Check that the requested over is strictly the next predictable over
-      const latestBall = await tx.ball.findFirst({
-        where: { matchId, loop },
-        orderBy: { seq: 'desc' },
-        select: {
-          innings: true,
-          over: true,
-          legal: true,
-          ballInOver: true,
-          inningsEnded: true,
-          matchEnded: true
-        }
-      });
+      const latestBall = await BallModel.findOne({ matchId, loop })
+        .sort({ seq: -1 })
+        .select('innings over legal ballInOver inningsEnded matchEnded')
+        .session(session)
+        .lean();
 
       const nextTarget = getNextPredictableOver(latestBall, match.currentInnings);
       if (!nextTarget || nextTarget.innings !== input.innings || nextTarget.over !== input.over) {
@@ -197,80 +197,71 @@ predictionsRouter.post('/matches/:id/predictions', requireAuth, async (req, res,
         );
       }
 
-      // Duplicate prediction check (also backed by DB unique constraint)
-      const duplicate = await tx.prediction.findUnique({
-        where: {
-          userId_matchId_loop_innings_over: {
-            userId,
-            matchId,
-            loop,
-            innings: input.innings,
-            over: input.over
-          }
-        },
-        select: { id: true }
-      });
+      const duplicate = await PredictionModel.exists({
+        userId,
+        matchId,
+        loop,
+        innings: input.innings,
+        over: input.over
+      }).session(session);
       if (duplicate) {
         throw new HttpError(409, 'You have already submitted a prediction for this over');
       }
 
-      return tx.prediction.create({
-        data: {
-          userId,
-          matchId,
-          loop,
-          innings: input.innings,
-          over: input.over,
-          bucket: input.bucket
-        },
-        select: {
-          id: true,
-          matchId: true,
-          loop: true,
-          innings: true,
-          over: true,
-          bucket: true,
-          points: true,
-          createdAt: true
-        }
-      });
+      const [doc] = await PredictionModel.create(
+        [
+          {
+            userId,
+            matchId,
+            loop,
+            innings: input.innings,
+            over: input.over,
+            bucket: input.bucket
+          }
+        ],
+        { session }
+      );
+
+      createdPrediction = {
+        id: String(doc._id),
+        matchId: doc.matchId,
+        loop: doc.loop,
+        innings: doc.innings,
+        over: doc.over,
+        bucket: doc.bucket,
+        points: doc.points ?? null,
+        createdAt: doc.createdAt.toISOString()
+      };
     });
 
-    res.status(201).json({ prediction });
+    res.status(201).json({ prediction: createdPrediction });
   } catch (err) {
-    if (typeof err === 'object' && err !== null && 'code' in err && (err as { code: string }).code === 'P2002') {
+    if (isDuplicateKeyError(err)) {
       next(new HttpError(409, 'You have already submitted a prediction for this over'));
       return;
     }
     next(err);
+  } finally {
+    await session.endSession();
   }
 });
 
 predictionsRouter.get('/matches/:id/leaderboard', async (req, res, next) => {
   try {
     const matchId = req.params.id;
-    const match = await prisma.match.findUnique({
-      where: { id: matchId },
-      select: { id: true, currentLoop: true, currentInnings: true }
-    });
+    const match = await MatchModel.findById(matchId)
+      .select('currentLoop currentInnings')
+      .lean();
     if (!match) {
       throw new HttpError(404, 'Match not found');
     }
 
     const [entries, latestBall] = await Promise.all([
       buildLeaderboard(matchId),
-      prisma.ball.findFirst({
-        where: { matchId, loop: match.currentLoop },
-        orderBy: { seq: 'desc' },
-        select: {
-          innings: true,
-          over: true,
-          legal: true,
-          ballInOver: true,
-          inningsEnded: true,
-          matchEnded: true
-        }
-      })
+      BallModel.findOne({ matchId, loop: match.currentLoop })
+        .sort({ seq: -1 })
+        .select('innings over legal ballInOver inningsEnded matchEnded')
+        .lean()
     ]);
 
     res.json({

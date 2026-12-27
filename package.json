@@ -10,22 +10,19 @@
     "build:client": "vite build --config client/vite.config.ts",
     "build:server": "tsc -p server/tsconfig.json",
     "start": "node server/dist/server/src/index.js",
-    "db:generate": "prisma generate",
-    "db:migrate": "prisma migrate deploy",
-    "db:push": "prisma db push",
-    "db:seed": "tsx prisma/seed.ts",
+    "db:seed": "tsx server/src/seed.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "load": "tsx scripts/load.ts",
     "typecheck": "tsc -p server/tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@prisma/client": "^6.5.0",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.24.15",
     "ws": "^8.18.0",
     "zod": "^3.24.2"
   },
@@ -37,13 +34,9 @@
     "@types/node": "^22.13.5",
     "@types/supertest": "^6.0.2",
     "@types/ws": "^8.5.14",
-    "prisma": "^6.5.0",
     "supertest": "^7.0.0",
     "tsx": "^4.19.3",
     "typescript": "^5.8.2",
     "vitest": "^3.0.7"
-  },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
   }
 }

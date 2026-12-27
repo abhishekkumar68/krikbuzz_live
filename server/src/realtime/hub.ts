@@ -2,8 +2,8 @@ import type { Server as HttpServer } from 'node:http';
 import { URL } from 'node:url';
 import { WebSocket, WebSocketServer } from 'ws';
 import type { BallEvent, WsServerMessage } from '../../../shared/src/types.js';
-import { prisma } from '../db.js';
 import { dbBallToEvent, DEMO_MATCH_ID } from '../engine/simulator.js';
+import { BallModel, MatchModel, type BallDoc } from '../models.js';
 import { LocalMessageBus, type MessageBus } from './bus.js';
 
 const HEARTBEAT_INTERVAL_MS = 25_000;
@@ -24,7 +24,7 @@ interface ClientState {
  * Gap-free, duplicate-free replay protocol:
  * 1. Register socket in the match room immediately, with `replaying = true`.
  *    Any live messages arriving during the DB query go into `client.buffer`.
- * 2. If `since` is provided: query DB for `seq > since` ASC and send in order,
+ * 2. If `since` is provided: query MongoDB for `seq > since` ASC and send in order,
  *    tracking `lastSentSeq`.
  * 3. Flush `client.buffer` in order, skipping any `ball` with `seq <= lastSentSeq`.
  * 4. Flip `replaying = false` so subsequent messages stream straight out.
@@ -82,8 +82,9 @@ export class RealtimeHub {
       since = n;
     }
 
-    const match = await prisma.match
-      .findUnique({ where: { id: matchId }, select: { id: true, currentLoop: true, currentInnings: true, isPaused: true, teamA: true, teamB: true } })
+    const match = await MatchModel.findById(matchId)
+      .select('currentLoop currentInnings isPaused teamA teamB')
+      .lean()
       .catch(() => null);
 
     if (!match) {
@@ -112,11 +113,9 @@ export class RealtimeHub {
     ws.on('pong', () => {
       client.isAlive = true;
     });
-
     ws.on('close', () => {
       this.removeClient(client);
     });
-
     ws.on('error', () => {
       this.removeClient(client);
     });
@@ -124,14 +123,16 @@ export class RealtimeHub {
     try {
       if (since !== null) {
         // Step 2: Replay missed balls strictly greater than `since`, ascending.
-        const missedRows = await prisma.ball.findMany({
-          where: { matchId, seq: { gt: since } },
-          orderBy: { seq: 'asc' }
-        });
+        const missedRows = await BallModel.find({
+          matchId,
+          seq: { $gt: since }
+        })
+          .sort({ seq: 1 })
+          .lean();
 
         for (const row of missedRows) {
           if (ws.readyState !== WebSocket.OPEN) return;
-          const ball = dbBallToEvent(row);
+          const ball = dbBallToEvent(row as unknown as BallDoc);
           if (ball.seq > client.lastSentSeq) {
             this.sendSafe(client, { type: 'ball', ...ball });
             client.lastSentSeq = ball.seq;
@@ -139,10 +140,7 @@ export class RealtimeHub {
         }
       } else {
         // Without `since`, send only a current score snapshot, then live balls.
-        const latestBall = await prisma.ball.findFirst({
-          where: { matchId },
-          orderBy: { seq: 'desc' }
-        });
+        const latestBall = await BallModel.findOne({ matchId }).sort({ seq: -1 }).lean();
         const snapshot: WsServerMessage = {
           type: 'snapshot',
           matchId,
@@ -157,7 +155,7 @@ export class RealtimeHub {
                 wickets: latestBall.wickets,
                 overs: latestBall.oversText,
                 runRate: latestBall.runRate,
-                target: latestBall.target
+                target: latestBall.target ?? null
               }
             : { runs: 0, wickets: 0, overs: '0.0', runRate: 0, target: null },
           isPaused: match.isPaused
@@ -202,7 +200,6 @@ export class RealtimeHub {
   private sendSafe(client: ClientState, msg: WsServerMessage): void {
     if (client.ws.readyState !== WebSocket.OPEN) return;
     if (client.ws.bufferedAmount > MAX_BUFFERED_BYTES) {
-      // Drop badly lagging socket so one slow client never stalls the hub.
       client.ws.terminate();
       this.removeClient(client);
       return;
